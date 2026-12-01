@@ -86,22 +86,11 @@ def fill_page2(page):
     insert_box(
         page,
         pymupdf.Rect(288, 340, 575, 365),
-        "5. Core symbol: the big laughing face.",
+        "5. Core symbol: the big laughing face = a fake smile / social mask.",
         fontsize=7,
         color=DARK,
     )
-    insert_box(
-        page,
-        pymupdf.Rect(292, 372, 410, 492),
-        "Q5 more:\n"
-        "His main symbol is the exaggerated laughing face.\n"
-        "The laugh looks fake and even scary.\n"
-        "It means people show a fake smile outside.\n"
-        "The true feeling inside is hidden.\n"
-        "So the face = a social mask.",
-        fontsize=7,
-        color=DARK,
-    )
+    # no extra Q5 block — keep it short
     add_image(page, ART / "p2_copy_face.jpg", pymupdf.Rect(412, 375, 535, 492))
 
 
