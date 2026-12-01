@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<script>if(location.protocol==="http:")location.replace("https://"+location.host+location.pathname+location.search);</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1f2e">
+<title>WWI 3rd Dictation · Brain Drill · Vocab 36–55</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,650;9..144,800&family=Noto+Sans+HK:wght@500;700;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#132033; --mut:#5a6a7c; --line:#d5deea;
+  --sea:#1f6feb; --sea2:#0f4db5; --soft:#eaf2ff;
+  --grn:#1a8a3a; --grnb:#e3f5e9; --red:#c62839; --redb:#fde8ea;
+  --amb:#9a6700; --ambb:#fff4d6; --ink2:#0b1522;
+  --panel:#f4f7fb; --card:#fff;
+}
+*{box-sizing:border-box;touch-action:manipulation}
+html{color-scheme:light;background:#e8eef6;font-size:20px;scrollbar-width:thin;scrollbar-color:#7ea6ec #e8eef6}
+body{
+  margin:0; color:var(--ink);
+  font-family:"Noto Sans HK","Segoe UI",system-ui,sans-serif;
+  min-height:100vh; overflow-x:hidden;
+  background:
+    radial-gradient(900px 420px at 90% -10%, rgba(31,111,235,.16), transparent 55%),
+    radial-gradient(700px 380px at -10% 100%, rgba(26,138,58,.08), transparent 50%),
+    linear-gradient(180deg,#e8eef6 0%, #f7f9fc 45%, #eef3f9 100%);
+}
+button{font-family:inherit}
+.top{
+  position:sticky; top:0; z-index:5;
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  padding:10px 16px; background:rgba(255,255,255,.92); backdrop-filter:blur(8px);
+  border-bottom:4px solid var(--sea);
+}
+.brand{font-family:"Fraunces",serif; font-weight:800; color:var(--sea); font-size:1rem}
+.ttl{font-weight:700; font-size:.78rem; color:var(--mut)}
+.sp{flex:1}
+.pill{
+  font-family:"IBM Plex Mono",monospace; font-weight:700; font-size:.72rem;
+  background:var(--soft); color:var(--sea2); border-radius:999px; padding:5px 12px;
+}
+.wrap{max-width:920px; margin:0 auto; padding:18px 16px 48px}
+.screen{display:none}
+.screen.on{display:block; animation:in .28s ease}
+@keyframes in{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+.hero{text-align:center; padding:18px 4px 4px}
+.kicker{
+  display:inline-block; font-family:"IBM Plex Mono",monospace; font-size:.72rem; font-weight:700;
+  letter-spacing:.4px; color:var(--sea2); background:var(--soft); border-radius:999px; padding:5px 12px;
+}
+h1{font-family:"Fraunces",serif; font-weight:800; font-size:clamp(1.7rem,4vw,2.35rem); line-height:1.15; margin:12px 0 8px}
+.sub{color:var(--mut); margin:0 auto 14px; max-width:640px; font-size:.9rem; line-height:1.55}
+.whybox{
+  text-align:left; max-width:700px; margin:0 auto 16px; padding:12px 14px;
+  background:rgba(255,255,255,.7); border:1px solid var(--line); border-radius:14px;
+  font-size:.78rem; color:var(--mut); line-height:1.5;
+}
+.whybox b{color:var(--ink)}
+.modes{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin:10px 0}
+@media (max-width:700px){.modes{grid-template-columns:1fr}}
+.mode{
+  border:2px solid var(--line); border-radius:16px; padding:14px 14px 12px;
+  background:var(--card); text-align:left; cursor:pointer;
+  display:flex; flex-direction:column; gap:5px;
+  transition:border-color .15s, transform .1s, box-shadow .15s;
+}
+.mode:hover{border-color:#9cc0ff; box-shadow:0 8px 20px rgba(15,40,80,.06)}
+.mode:active{transform:translateY(2px)}
+.mode.main{border-color:var(--sea); background:linear-gradient(180deg,#f5f9ff,#fff)}
+.mode .mt{font-family:"Fraunces",serif; font-weight:800; font-size:1.05rem; color:var(--sea)}
+.mode .md{font-size:.76rem; color:var(--mut); line-height:1.4}
+.btns{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:10px}
+.big{
+  font-weight:900; font-size:1rem; border:0; border-radius:12px; padding:12px 26px;
+  background:var(--sea); color:#fff; cursor:pointer; box-shadow:0 5px 0 var(--sea2);
+}
+.big:active{transform:translateY(3px); box-shadow:0 2px 0 var(--sea2)}
+.ghost{
+  font-weight:800; font-size:.95rem; border:2px solid var(--sea); border-radius:12px;
+  padding:10px 20px; background:#fff; color:var(--sea); cursor:pointer;
+}
+.foot{text-align:center; color:var(--mut); font-size:.7rem; margin-top:16px}
+.qhead{display:flex; align-items:center; gap:10px; margin:2px 0 10px; flex-wrap:wrap}
+.qn{font-weight:800; color:var(--mut); font-size:.88rem}
+.tag{
+  display:inline-block; font-weight:900; font-size:.72rem; border-radius:999px;
+  padding:4px 11px; background:var(--soft); color:var(--sea2);
+}
+.dots{display:flex; gap:5px; margin:0 0 12px}
+.dot{flex:1; height:8px; border-radius:999px; background:#dfe7f2}
+.dot.cur{background:#9cc0ff}
+.dot.ok{background:var(--grn)}
+.dot.no{background:var(--red)}
+.qbox{
+  font-size:1.22rem; font-weight:700; line-height:1.55; padding:20px 18px;
+  border-radius:16px; background:rgba(255,255,255,.85); border:2px solid var(--line); min-height:96px;
+}
+.blank{display:inline-block; min-width:4.2em; border-bottom:3px solid var(--ink); margin:0 4px; transform:translateY(-3px)}
+.fill{font-weight:900; border-radius:6px; padding:0 6px; margin:0 2px}
+.fill.ok{color:var(--grn); background:var(--grnb)}
+.fill.bad{color:var(--red); background:var(--redb); text-decoration:line-through}
+.ans{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px}
+@media (max-width:700px){.ans{grid-template-columns:1fr} .qbox{font-size:1.08rem}}
+.a{
+  position:relative; display:flex; align-items:center; gap:12px; text-align:left;
+  border:2px solid var(--line); border-radius:12px; background:#fff; color:var(--ink);
+  font-weight:700; font-size:.98rem; padding:13px 12px; min-height:64px; cursor:pointer;
+  transition:transform .1s, background .2s, border-color .2s, opacity .2s;
+}
+.a:hover{border-color:#9cc0ff; background:#f7faff}
+.a:active{transform:translateY(2px)}
+.a .lt{flex:none; width:34px; height:34px; border-radius:9px; color:#fff; font-weight:900; display:flex; align-items:center; justify-content:center; font-size:.9rem}
+.a0 .lt{background:#c62839}.a1 .lt{background:#1f6feb}.a2 .lt{background:#9a6700}.a3 .lt{background:#1a8a3a}
+.a .tx{flex:1}.a .mk{flex:none; font-weight:900; font-size:1.15rem}
+.a.right{border-color:var(--grn); background:var(--grnb); opacity:1}
+.a.wrong{border-color:var(--red); background:var(--redb); animation:shake .4s}
+.a.dim{opacity:.45}
+.a:disabled{cursor:default}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.typewrap{margin-top:14px}
+.typehint{font-size:.78rem; color:var(--mut); margin-bottom:8px}
+.typein{
+  width:100%; font:inherit; font-size:1.15rem; font-weight:800; color:#0b3d91;
+  border:2px solid var(--line); border-radius:12px; padding:14px 14px; outline:none; background:#fff;
+}
+.typein:focus{border-color:var(--sea); box-shadow:0 0 0 4px rgba(31,111,235,.12)}
+.typein.ok{border-color:var(--grn); background:var(--grnb); color:var(--grn)}
+.typein.bad{border-color:var(--red); background:var(--redb); color:var(--red)}
+.typebar{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+.fb{display:none; margin-top:14px; border-radius:12px; padding:12px 16px; border-left:7px solid var(--grn); background:#f1faf4}
+.fb.on{display:block; animation:in .25s}
+.fb.bad{border-left-color:var(--red); background:#fff4f5}
+.fbh{font-weight:900; font-size:1.02rem; margin-bottom:4px}
+.fb.good .fbh{color:var(--grn)} .fb.bad .fbh{color:var(--red)}
+.why{font-size:.92rem; line-height:1.5}
+.zh{font-size:.9rem; color:var(--mut); margin-top:3px; line-height:1.5}
+.next{text-align:right; margin-top:12px; min-height:52px}
+.wl{width:100%; border-collapse:collapse; font-size:.8rem; background:rgba(255,255,255,.75); border-radius:12px; overflow:hidden}
+.wl th{text-align:left; color:var(--mut); font-size:.7rem; border-bottom:2px solid var(--line); padding:8px 8px; background:#fff}
+.wl td{border-bottom:1px solid var(--line); padding:8px 8px; vertical-align:top; line-height:1.4; background:#fff}
+.wl td.n{color:var(--mut); font-weight:900; white-space:nowrap; font-family:"IBM Plex Mono",monospace}
+.wl td.w{font-weight:900; color:var(--sea); white-space:nowrap}
+.wl td.t{color:var(--mut); font-size:.74rem}
+.str{display:inline-block; width:42px; height:8px; border-radius:99px; background:#e4ebf4; overflow:hidden; vertical-align:middle}
+.str i{display:block; height:100%; background:linear-gradient(90deg,#c62839,#9a6700,#1a8a3a)}
+.res{text-align:center; padding:6px 0 4px}
+.scoreBig{font-family:"Fraunces",serif; font-size:2.6rem; font-weight:800; line-height:1.1; margin:6px 0 2px}
+.scoreBig small{font-size:1.1rem; color:var(--mut); margin-left:10px}
+.target{display:inline-block; font-weight:900; border-radius:999px; padding:5px 16px; font-size:.85rem}
+.target.hit{background:var(--grnb); color:var(--grn)}
+.target.miss{background:var(--ambb); color:var(--amb)}
+.when{color:var(--mut); font-size:.72rem; margin-top:6px}
+.review{list-style:none; margin:12px 0 14px; padding:0}
+.review li{display:flex; align-items:flex-start; gap:8px; padding:7px 8px; border-bottom:1px solid var(--line); font-size:.78rem; line-height:1.45; background:rgba(255,255,255,.55)}
+.review .num{flex:none; font-weight:900; color:var(--mut); width:1.8em; font-family:"IBM Plex Mono",monospace}
+.review .mk{flex:none; font-weight:900; width:1.1em}
+.review li.ok .mk{color:var(--grn)} .review li.no .mk{color:var(--red)}
+.review .rq{flex:1}
+.flash{
+  border:2px solid var(--line); border-radius:18px; background:#fff; min-height:220px;
+  padding:22px 18px; text-align:center; cursor:pointer; user-select:none;
+  display:flex; flex-direction:column; justify-content:center; gap:10px;
+  transition:border-color .15s, transform .1s;
+}
+.flash:hover{border-color:#9cc0ff}
+.flash:active{transform:scale(.99)}
+.flash .fn{font-family:"IBM Plex Mono",monospace; color:var(--mut); font-size:.75rem; font-weight:700}
+.flash .fz{font-size:1.35rem; font-weight:900}
+.flash .fm{font-size:1rem; color:var(--mut); line-height:1.45}
+.flash .fw{font-family:"Fraunces",serif; font-size:1.8rem; font-weight:800; color:var(--sea)}
+.flash .ftip{font-size:.82rem; color:var(--mut)}
+.flashmeta{display:flex; justify-content:space-between; gap:8px; margin:10px 0; font-size:.78rem; color:var(--mut); font-weight:700}
+.weak{margin-top:12px; font-size:.78rem; color:var(--mut); text-align:center}
+.weak b{color:var(--red)}
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="brand">History</span>
+  <span class="ttl">WWI · 3rd dictation · No. 36–55</span>
+  <span class="sp"></span>
+  <span class="pill" id="pill">20 words</span>
+</div>
+<div class="wrap">
+
+<section class="screen on" id="sStart">
+  <div class="hero">
+    <div class="kicker">3B / 3R / 3W · 24/11 · 3G · 27/11 · Vocab 36–55</div>
+    <h1>WWI Brain Drill</h1>
+    <p class="sub">Force your brain to pull the word out — don’t just re-read the list. Wrong answers come back sooner until they stick.</p>
+    <div class="whybox">
+      Built on retrieval practice + corrective feedback + interleaved formats (meaning / Chinese / spelling / typing). Research shows this beats re-reading for long-term memory. Typing mode is closest to the real dictation.
+    </div>
+  </div>
+  <div class="modes">
+    <button class="mode main" id="mBrain" type="button">
+      <span class="mt">Brain Drill · adaptive</span>
+      <span class="md">Mixes question types and prioritises words you keep missing. Progress saves in this browser.</span>
+    </button>
+    <button class="mode" id="mType" type="button">
+      <span class="mt">Typing dictation · all 20</span>
+      <span class="md">See the clue, type the full English term. Closest to classroom dictation.</span>
+    </button>
+    <button class="mode" id="mMix" type="button">
+      <span class="mt">Mixed Kahoot · 12 Qs</span>
+      <span class="md">Meaning, Chinese, spelling and story blanks — tap A/B/C/D.</span>
+    </button>
+    <button class="mode" id="mSpell" type="button">
+      <span class="mt">Spelling trap · all 20</span>
+      <span class="md">Pick the correct spelling among near-miss traps.</span>
+    </button>
+    <button class="mode" id="mZh" type="button">
+      <span class="mt">Chinese → English · all 20</span>
+      <span class="md">See 中文, pick the English term.</span>
+    </button>
+    <button class="mode" id="mFlash" type="button">
+      <span class="mt">Flip cards · recall first</span>
+      <span class="md">See meaning / Chinese first. Tap to reveal the English. Mark Got it / Again.</span>
+    </button>
+  </div>
+  <div class="btns">
+    <button class="ghost" id="notesBtn" type="button">Word list 生字表</button>
+    <button class="ghost" id="resetBtn" type="button">Reset memory</button>
+  </div>
+  <div class="weak" id="weakHint"></div>
+  <div class="foot">Every round reshuffles. Strength bars on the word list show what your brain still needs.</div>
+</section>
+
+<section class="screen" id="sNotes">
+  <table class="wl" id="wl"></table>
+  <div class="btns" style="margin-top:16px">
+    <button class="big" id="notesGo" type="button">Start Brain Drill</button>
+    <button class="ghost" id="notesBack" type="button">Back</button>
+  </div>
+</section>
+
+<section class="screen" id="sFlash">
+  <div class="flashmeta"><span id="fn">Card 1 / 20</span><span id="fprog">Got 0 · Again 0</span></div>
+  <div class="flash" id="flash" tabindex="0" role="button" aria-label="Flip card">
+    <div class="fn" id="fside">Tap to reveal English</div>
+    <div class="fz" id="fzh"></div>
+    <div class="fm" id="fm"></div>
+    <div class="fw" id="fw" hidden></div>
+    <div class="ftip" id="ftip" hidden></div>
+  </div>
+  <div class="btns" style="margin-top:14px">
+    <button class="ghost" id="fAgain" type="button" disabled>Again</button>
+    <button class="big" id="fGot" type="button" disabled>Got it</button>
+  </div>
+  <div class="btns"><button class="ghost" id="fHome" type="button">All modes</button></div>
+</section>
+
+<section class="screen" id="sQ">
+  <div class="qhead">
+    <span class="qn" id="qn"></span>
+    <span class="tag" id="qtag"></span>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="qbox" id="qt"></div>
+  <div class="ans" id="ans"></div>
+  <div class="typewrap" id="typewrap" hidden>
+    <div class="typehint">Type the full English term, then Enter. Spelling, capitals and hyphens count.</div>
+    <input class="typein" id="typein" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type here…">
+    <div class="typebar">
+      <button class="big" id="typeGo" type="button">Check</button>
+      <button class="ghost" id="typeSkip" type="button">Show answer</button>
+    </div>
+  </div>
+  <div class="fb" id="fb"></div>
+  <div class="next"><button class="big" id="nx" type="button" style="visibility:hidden">Next →</button></div>
+</section>
+
+<section class="screen" id="sEnd">
+  <div class="res">
+    <div class="kicker" id="rk"></div>
+    <div class="scoreBig"><span id="rs"></span><small id="rp"></small></div>
+    <div class="target" id="rt"></div>
+    <div class="when" id="rw"></div>
+  </div>
+  <ol class="review" id="rv"></ol>
+  <div class="btns">
+    <button class="big" id="again" type="button">New round</button>
+    <button class="ghost" id="retryWrong" type="button">Only wrong ones</button>
+    <button class="ghost" id="home" type="button">All modes</button>
+  </div>
+</section>
+
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var STORE="wwi3d_h3d655_v1";
+
+// n = teacher's list number; w = exact spelling on the sheet
+var WORDS=[
+{n:36,w:"Archduke Ferdinand",zh:"斐迪南大公",m:"heir to the Austro-Hungarian throne; assassinated in Sarajevo in 1914",ctx:"___ was the heir to the Austro-Hungarian throne and was killed in Sarajevo in 1914.",tip:"Arch·duke + Fer·di·nand — capital A and F.",sp:["Archduck Ferdinand","Archduke Ferdnand","Archduke Ferninand","Arch Duke Ferdinand","Archduke Ferdinant","Archduke Ferdinandd","Archduqe Ferdinand"],ex:["Princip","The Sarajevo Incident"]},
+{n:37,w:"Princip",zh:"普林西普",m:"the Bosnian Serb who assassinated Archduke Ferdinand in Sarajevo",ctx:"Gavrilo ___ shot Archduke Ferdinand in Sarajevo.",tip:"Prin·cip — ends in -cip (not -ciple).",sp:["Principle","Prinicp","Princiip","Principp","Principe","Prinsip","Princib"],ex:["Archduke Ferdinand","The Sarajevo Incident"]},
+{n:38,w:"The Sarajevo Incident",zh:"薩拉熱窩事件",m:"the assassination of Archduke Ferdinand in Sarajevo on 28 June 1914; the spark of WWI",ctx:"The assassination of Archduke Ferdinand is called ___.",tip:"The + Sa·ra·je·vo + Incident — capital T, S, I.",sp:["The Sarajevo Incidant","The Sarajavo Incident","The Sarajevo Incidentt","Sarajevo Incident","The Sarajevo Accidence","The Sarajevo Inciddent","The Sarajveo Incident"],ex:["Archduke Ferdinand","Princip"]},
+{n:39,w:"ultimatum",zh:"最後通牒",m:"a final demand that threatens war if it is not accepted (Austria to Serbia)",ctx:"Austria-Hungary sent Serbia an ___ with harsh demands.",tip:"ul·ti·ma·tum — ends in -tum (not -ton).",sp:["ultimatom","ultimatim","ultimatun","ultamatum","ultimatem","ultimatumn","ultimatium"]},
+{n:40,w:"Schlieffen Plan",zh:"施里芬計劃",m:"Germany’s plan to defeat France quickly through Belgium, then fight Russia",ctx:"Germany’s war plan to knock out France first via Belgium was the ___.",tip:"Schlieffen (Sch-lieff-en) + Plan — capital S and P.",sp:["Schlieffen plan","Schlieffen Plain","Schlieffen Plann","Schliefen Plan","Schlieffen Plane","Schlieffan Plan","Schlieffen-Plan"],ex:["Central Powers"]},
+{n:41,w:"Central Powers",zh:"同盟國",m:"Germany, Austria-Hungary, the Ottoman Empire and Bulgaria in WWI",ctx:"Germany and Austria-Hungary belonged to the ___.",tip:"Cen·tral + Pow·ers — both capitals; plural Powers.",sp:["Central Power","Central Powwers","Central Powerss","Central Power's","Central Pouers","Centeral Powers","Central Powars"],ex:["Allied Powers"]},
+{n:42,w:"Allied Powers",zh:"協約國",m:"Britain, France, Russia and later Italy, the USA and others in WWI",ctx:"Britain, France and Russia belonged to the ___.",tip:"Al·lied + Pow·ers — capital A and P; Allied has double l.",sp:["Allied Power","Allied Powwers","Allide Powers","Allied Power's","Alliad Powers","Allied Pouers","Allies Powers"],ex:["Central Powers"]},
+{n:43,w:"stalemate",zh:"僵局／對峙",m:"a deadlock in which neither side can win or advance",ctx:"On the Western Front, neither side could break through — a ___.",tip:"stale + mate — all small letters.",sp:["stalmate","stalemait","stalemete","stealmate","stalematte","stalematre","stallemate"]},
+{n:44,w:"trench warfare",zh:"壕溝戰",m:"fighting from deep ditches (trenches), especially on the Western Front",ctx:"Soldiers lived and fought in long ditches. This was ___.",tip:"trench + warfare — both small; warfare = war + fare.",sp:["trench warfar","trench warfair","trench war fare","Trench warfare","trench warface","trench warfere","trenche warfare"],ex:["stalemate"]},
+{n:45,w:"Unrestricted submarine warfare",zh:"無限制潛艇戰",m:"German policy of attacking all ships (including neutrals) without warning",ctx:"Germany used ___ to sink ships without warning.",tip:"Un·re·strict·ed + sub·ma·rine + war·fare — capital U only (as on the list).",sp:["Unrestricted submarine warfar","Unrestricted submarine warfair","Unrestricted Submarine Warfare","Unrestricted submarine warface","Unresticted submarine warfare","Unrestricted sumbarine warfare","Unrestricted submarine warfere"],ex:["submarine","Lusitania"]},
+{n:46,w:"submarine",zh:"潛艇",m:"an underwater warship; German ones were called U-boats",ctx:"A German ___ (U-boat) can attack ships from under the sea.",tip:"sub + marine — all small letters.",sp:["sumbarine","submirine","submarrine","sub-marine","submarene","submariine","submarinne"],ex:["Unrestricted submarine warfare","Lusitania"]},
+{n:47,w:"Lusitania",zh:"盧西塔尼亞號",m:"British passenger ship sunk by a German U-boat in 1915; Americans were among the dead",ctx:"In 1915 a German U-boat sank the British ship ___.",tip:"Lu·si·ta·ni·a — capital L.",sp:["Lusatinia","Lusitana","Lusitiania","Lusitaniah","Lusitaina","Lusitaniaa","Lusitannia"],ex:["submarine","Unrestricted submarine warfare","Mexico"]},
+{n:48,w:"Mexico",zh:"墨西哥",m:"in the Zimmermann Telegram, Germany asked ___ to ally against the USA",ctx:"In 1917 Germany secretly asked ___ to fight the USA (Zimmermann Telegram).",tip:"Mex·i·co — capital M.",sp:["Meixco","Mexcio","Mexiko","Maxico","Mexicco","Mexicó","Mexio"],ex:["Lusitania"]},
+{n:49,w:"Lenin",zh:"列寧",m:"Bolshevik leader who took power in Russia in 1917 and took Russia out of WWI",ctx:"___ led the Bolshevik Revolution and pulled Russia out of the war.",tip:"Le·nin — capital L; one n in the middle? L-e-n-i-n.",sp:["Lennen","Lennin","Lenan","Lenon","Leninn","Linin","Lennan"]},
+{n:50,w:"armistice",zh:"停戰協議",m:"an agreement to stop fighting; WWI’s was signed on 11 November 1918",ctx:"Fighting ended when both sides signed an ___ on 11 November 1918.",tip:"ar·mis·tice — ends in -tice (not -tise).",sp:["armistace","armistise","armistis","armestice","armistcie","armisticee","armistics"]},
+{n:51,w:"Paris Peace Conference",zh:"巴黎和會",m:"the 1919 meeting of Allied leaders to settle the peace after WWI",ctx:"In 1919 Allied leaders met at the ___ to decide the peace terms.",tip:"Paris + Peace + Conference — three capitals.",sp:["Paris Peace Conferance","Paris Pease Conference","Paris Peace Conferrence","Paris peace conference","Paris Peace Conferense","Parris Peace Conference","Paris Peace Confrence"],ex:["Treaty of Versailles","Clemenceau","Lloyd George","Wilson"]},
+{n:52,w:"Clemenceau",zh:"克里孟梭",m:"French Prime Minister at the Paris Peace Conference; nicknamed the ‘Tiger’",ctx:"___, the French PM, wanted to punish Germany hard after the war.",tip:"Cle·men·ceau — capital C; ends in -ceau.",sp:["Clemanceau","Clemenceu","Clemencaeu","Clemenceao","Clemenceauw","Clemenseau","Clemenceua"],ex:["Lloyd George","Wilson","Paris Peace Conference"]},
+{n:53,w:"Lloyd George",zh:"勞合·喬治",m:"British Prime Minister at the Paris Peace Conference",ctx:"___, the British PM, attended the Paris Peace Conference.",tip:"Lloyd + George — both capitals; Lloyd has ‘oy’.",sp:["Loyd George","Lloyd Jorge","Lloyd Gorge","Lloyd-George","Llyod George","Lloyd Geoge","Lloyd Gearge"],ex:["Clemenceau","Wilson","Paris Peace Conference"]},
+{n:54,w:"Wilson",zh:"威爾遜",m:"US President at the Paris Peace Conference; proposed the Fourteen Points",ctx:"US President ___ proposed the Fourteen Points and a League of Nations.",tip:"Wil·son — capital W.",sp:["Willson","Wilsson","Wilsen","Wilzon","Wilsonn","Wlison","Wilsom"],ex:["Clemenceau","Lloyd George","Paris Peace Conference","League of Nations"]},
+{n:55,w:"Treaty of Versailles",zh:"凡爾賽條約",m:"the 1919 peace treaty that punished Germany after WWI",ctx:"Germany was forced to sign the ___ in 1919.",tip:"Treaty + of + Ver·sailles (silent ‘ailles’ sound like ‘sai’) — capitals T and V.",sp:["Treaty of Versailes","Treaty of Versaille","Treaty of Versallies","Treaty Of Versailles","Treaty of Versailes","Treaty of Versaiiles","Treatey of Versailles"],ex:["Paris Peace Conference","War-guilt Clause"]}
+];
+
+var TYPES={def:"Meaning",zh2en:"Chinese → English",en2zh:"English → Chinese",spell:"Spelling",ctx:"Story",type:"Typing"};
+var STRENGTH={};
+
+function load(){
+  try{ STRENGTH=JSON.parse(localStorage.getItem(STORE)||"{}")||{}; }
+  catch(e){ STRENGTH={}; }
+}
+function save(){ try{ localStorage.setItem(STORE,JSON.stringify(STRENGTH)); }catch(e){} }
+function keyOf(w){ return String(w.n); }
+function getS(w){ var k=keyOf(w); return typeof STRENGTH[k]==="number"?STRENGTH[k]:0; }
+function bump(w,ok){
+  var k=keyOf(w), cur=getS(w);
+  STRENGTH[k]=ok?Math.min(5,cur+1):Math.max(0,cur-2);
+  save();
+}
+function weakWords(){
+  return WORDS.slice().sort(function(a,b){ return getS(a)-getS(b) || a.n-b.n; });
+}
+
+function others(x){
+  var ex=(x.ex||[]).concat([x.w]);
+  return WORDS.filter(function(y){ return ex.indexOf(y.w)<0; }).map(function(y){ return y.w; });
+}
+function make(x,t){
+  var base={g:x.w,n:x.n,t:t,why:x.w+" (No. "+x.n+") = "+x.m+".",zh:x.zh+"。串法："+x.tip, word:x};
+  if(t==="def"){ base.q="Which term means: “"+x.m+"”?"; base.a=x.w; base.w=others(x); }
+  if(t==="zh2en"){ base.q="“"+x.zh+"” — which English term?"; base.a=x.w; base.w=others(x); }
+  if(t==="en2zh"){ base.q="What does “"+x.w+"” mean in Chinese?"; base.a=x.zh; base.w=WORDS.filter(function(y){return y.w!==x.w && (x.ex||[]).indexOf(y.w)<0;}).map(function(y){return y.zh;}); }
+  if(t==="spell"){ base.q="Which spelling is correct?  ("+x.zh+")"; base.a=x.w; base.w=x.sp.slice(); }
+  if(t==="ctx"){ base.q=x.ctx; base.a=x.w; base.w=others(x); }
+  if(t==="type"){ base.q=x.ctx; base.a=x.w; base.w=[]; base.typed=true; }
+  return base;
+}
+
+function pickTypes(){ return ["def","zh2en","en2zh","spell","ctx"]; }
+function brainSet(){
+  var ranked=weakWords(), picks=[], seen={};
+  // take weakest first, interleave formats
+  ranked.slice(0,12).forEach(function(x,i){
+    if(seen[x.n]) return; seen[x.n]=1;
+    var kinds=pickTypes();
+    picks.push(make(x, kinds[i%kinds.length]));
+  });
+  // fill to 12 if needed
+  while(picks.length<12){
+    var x=ranked[picks.length%ranked.length];
+    picks.push(make(x, pickTypes()[Math.floor(Math.random()*5)]));
+  }
+  return shuffle(picks);
+}
+
+var MODE={
+  brain:{n:"Brain Drill", make:brainSet},
+  mix:{n:"Mixed", make:function(){ var K=pickTypes(); return shuffle(WORDS).slice(0,12).map(function(x){ return make(x,K[Math.floor(Math.random()*K.length)]); }); }},
+  spell:{n:"Spelling trap", make:function(){ return shuffle(WORDS).map(function(x){ return make(x,"spell"); }); }},
+  zh:{n:"Chinese → English", make:function(){ return shuffle(WORDS).map(function(x){ return make(x,"zh2en"); }); }},
+  type:{n:"Typing dictation", make:function(){ return shuffle(WORDS).map(function(x){ return make(x,"type"); }); }}
+};
+
+function shuffle(a){ a=a.slice(); for(var k=a.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var t=a[k]; a[k]=a[j]; a[j]=t; } return a; }
+function lenOf(s){ return s.length; }
+function buildOpts(q){
+  var best=null, bestScore=-1e9;
+  for(var t=0;t<40;t++){
+    var w=shuffle(q.w).slice(0,3), all=w.concat([q.a]);
+    var mx=Math.max.apply(null,all.map(lenOf)), mn=Math.min.apply(null,all.map(lenOf));
+    var wmax=Math.max.apply(null,w.map(lenOf));
+    var sc=(wmax>=q.a.length?10:0)-(mx/mn);
+    if(sc>bestScore){ bestScore=sc; best=all; }
+    if(wmax>=q.a.length && mx/mn<=1.6) break;
+  }
+  return shuffle(best);
+}
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function fillHTML(q,pick,ok){
+  if(ok) return '<span class="fill ok">'+esc(pick)+'</span>';
+  return '<span class="fill bad">'+esc(pick)+'</span><span class="fill ok">'+esc(q.a)+'</span>';
+}
+function stemHTML(q,fill){
+  var h=esc(q.q);
+  if(h.indexOf("___")<0) return h;
+  return h.replace("___", fill==null?'<span class="blank">&nbsp;</span>':fill);
+}
+function norm(s){ return String(s||"").replace(/\s+/g," ").trim(); }
+function sameAns(a,b){ return norm(a)===norm(b); }
+
+var mode="brain", set=[], i=0, score=0, answered=false, lastWrong=[];
+
+function show(id){
+  ["sStart","sNotes","sFlash","sQ","sEnd"].forEach(function(s){ $(s).classList.toggle("on", s===id); });
+  window.scrollTo(0,0);
+}
+function dots(){
+  var d=$("dots"); d.innerHTML="";
+  set.forEach(function(it,j){
+    var s=document.createElement("span");
+    s.className="dot"+(it.ok===true?" ok":it.ok===false?" no":(j===i?" cur":""));
+    d.appendChild(s);
+  });
+}
+function updateWeakHint(){
+  var weak=weakWords().filter(function(w){ return getS(w)<=1; }).slice(0,5);
+  if(!weak.length){ $("weakHint").innerHTML="All words look solid in this browser. Keep a typing round warm before the dictation."; return; }
+  $("weakHint").innerHTML="Weak right now: <b>"+weak.map(function(w){ return w.n+". "+w.w; }).join(" · ")+"</b>";
+}
+function renderNotes(){
+  var h='<tr><th>#</th><th>English</th><th>中文</th><th>Meaning</th><th>Memory</th></tr>';
+  WORDS.forEach(function(w){
+    var s=getS(w), pct=Math.round((s/5)*100);
+    h+='<tr><td class="n">'+w.n+'</td><td class="w">'+esc(w.w)+'</td><td>'+esc(w.zh)+'</td><td class="t">'+esc(w.m)+'</td><td><span class="str" title="'+s+'/5"><i style="width:'+pct+'%"></i></span></td></tr>';
+  });
+  $("wl").innerHTML=h;
+}
+
+function start(m, custom){
+  mode=m;
+  set=(custom||MODE[m].make()).map(function(q){ return {q:q}; });
+  i=0; score=0; answered=false;
+  ask();
+}
+function ask(){
+  answered=false;
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  var it=set[i], q=it.q;
+  $("qn").textContent="Question "+(i+1)+" / "+set.length;
+  $("qtag").textContent=TYPES[q.t]||q.t;
+  $("qt").innerHTML=stemHTML(q,null);
+  $("fb").className="fb"; $("fb").innerHTML=""; $("nx").style.visibility="hidden";
+  $("pill").textContent="Score "+score+" / "+i;
+  dots();
+
+  if(q.typed){
+    $("ans").innerHTML=""; $("ans").style.display="none";
+    $("typewrap").hidden=false;
+    var inp=$("typein");
+    inp.value=""; inp.className="typein"; inp.disabled=false;
+    $("typeGo").disabled=false; $("typeSkip").disabled=false;
+    show("sQ");
+    setTimeout(function(){ inp.focus(); }, 50);
+    return;
+  }
+
+  $("typewrap").hidden=true; $("ans").style.display="";
+  if(!it.opts) it.opts=buildOpts(q);
+  var box=$("ans"); box.innerHTML="";
+  it.opts.forEach(function(o,k){
+    var b=document.createElement("button"); b.type="button"; b.className="a a"+k;
+    b.innerHTML='<span class="lt">'+"ABCD".charAt(k)+'</span><span class="tx">'+esc(o)+'</span><span class="mk"></span>';
+    b.addEventListener("click",function(){ pick(k); });
+    box.appendChild(b);
+  });
+  show("sQ");
+}
+
+function finishAnswer(ok, pick){
+  var it=set[i], q=it.q;
+  if(ok) score++;
+  it.pick=pick; it.ok=ok;
+  if(q.word) bump(q.word, ok);
+  $("qt").innerHTML=stemHTML(q, fillHTML(q, pick, ok));
+  var fb=$("fb");
+  fb.className="fb on "+(ok?"good":"bad");
+  fb.innerHTML='<div class="fbh">'+(ok?"Correct":"Not yet")+'</div><div class="why">'+esc(q.why)+'</div><div class="zh">'+esc(q.zh)+'</div>';
+  $("nx").style.visibility="visible";
+  $("pill").textContent="Score "+score+" / "+(i+1);
+  dots();
+}
+
+function pick(k){
+  if(answered) return; answered=true;
+  var it=set[i], q=it.q, o=it.opts[k], ok=(o===q.a);
+  var btns=$("ans").querySelectorAll(".a");
+  for(var j=0;j<btns.length;j++){
+    btns[j].disabled=true;
+    if(it.opts[j]===q.a){ btns[j].classList.add("right"); btns[j].querySelector(".mk").textContent="✓"; }
+    else if(j===k){ btns[j].classList.add("wrong"); btns[j].querySelector(".mk").textContent="✗"; }
+    else btns[j].classList.add("dim");
+  }
+  finishAnswer(ok,o);
+}
+
+function checkType(forceShow){
+  if(answered) return;
+  var it=set[i], q=it.q, inp=$("typein");
+  var val=norm(inp.value);
+  if(!forceShow && !val){ inp.focus(); return; }
+  answered=true;
+  var ok=!forceShow && sameAns(val,q.a);
+  inp.disabled=true; $("typeGo").disabled=true; $("typeSkip").disabled=true;
+  inp.className="typein "+(ok?"ok":"bad");
+  if(!val && forceShow) val="(blank)";
+  finishAnswer(ok, ok?q.a:val);
+}
+
+function end(){
+  lastWrong=set.filter(function(it){ return it.ok===false; }).map(function(it){ return it.q; });
+  var pct=Math.round((score/set.length)*100);
+  $("rk").textContent=MODE[mode]?MODE[mode].n:"Round";
+  $("rs").textContent=score+" / "+set.length;
+  $("rp").textContent=pct+"%";
+  var tg=$("rt");
+  if(pct>=90){ tg.className="target hit"; tg.textContent="Dictation-ready"; }
+  else if(pct>=70){ tg.className="target miss"; tg.textContent="Close — drill the red ones"; }
+  else { tg.className="target miss"; tg.textContent="Brain still soft — do Typing + Brain Drill"; }
+  $("rw").textContent=new Date().toLocaleString("en-HK",{hour12:false});
+  var rv=$("rv"); rv.innerHTML="";
+  set.forEach(function(it,j){
+    var li=document.createElement("li");
+    li.className=it.ok?"ok":"no";
+    var shown=it.q.q.indexOf("___")>=0 ? stemHTML(it.q, fillHTML(it.q, it.pick||"", !!it.ok)) : esc(it.q.q)+" → <b>"+esc(it.q.a)+"</b>";
+    li.innerHTML='<span class="num">'+(j+1)+'</span><span class="mk">'+(it.ok?"✓":"✗")+'</span><span class="rq">'+shown+'</span>';
+    rv.appendChild(li);
+  });
+  $("retryWrong").style.display=lastWrong.length?"inline-block":"none";
+  updateWeakHint();
+  show("sEnd");
+}
+
+$("nx").addEventListener("click",function(){
+  if(i>=set.length-1) end(); else { i++; ask(); }
+});
+$("typeGo").addEventListener("click",function(){ checkType(false); });
+$("typeSkip").addEventListener("click",function(){ checkType(true); });
+$("typein").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){ e.preventDefault(); checkType(false); }
+});
+
+$("mBrain").addEventListener("click",function(){ start("brain"); });
+$("mMix").addEventListener("click",function(){ start("mix"); });
+$("mSpell").addEventListener("click",function(){ start("spell"); });
+$("mZh").addEventListener("click",function(){ start("zh"); });
+$("mType").addEventListener("click",function(){ start("type"); });
+$("notesBtn").addEventListener("click",function(){ renderNotes(); show("sNotes"); });
+$("notesBack").addEventListener("click",function(){ updateWeakHint(); show("sStart"); });
+$("notesGo").addEventListener("click",function(){ start("brain"); });
+$("again").addEventListener("click",function(){ start(mode); });
+$("home").addEventListener("click",function(){ updateWeakHint(); show("sStart"); });
+$("retryWrong").addEventListener("click",function(){
+  if(!lastWrong.length) return;
+  start(mode, shuffle(lastWrong));
+});
+$("resetBtn").addEventListener("click",function(){
+  if(!confirm("Clear saved strength for these 20 words in this browser?")) return;
+  STRENGTH={}; save(); updateWeakHint();
+});
+
+// Flip cards: meaning first, then reveal English (retrieval before recognition)
+var flashOrder=[], fi=0, fGot=0, fAgain=0, revealed=false;
+function startFlash(){
+  flashOrder=shuffle(WORDS); fi=0; fGot=0; fAgain=0; revealed=false;
+  showFlashCard(); show("sFlash");
+}
+function showFlashCard(){
+  var w=flashOrder[fi]; revealed=false;
+  $("fn").textContent="Card "+(fi+1)+" / "+flashOrder.length;
+  $("fprog").textContent="Got "+fGot+" · Again "+fAgain;
+  $("fside").textContent="Tap to reveal English";
+  $("fzh").textContent=w.zh;
+  $("fm").textContent=w.m;
+  $("fw").hidden=true; $("ftip").hidden=true;
+  $("fw").textContent=w.n+". "+w.w;
+  $("ftip").textContent=w.tip;
+  $("fGot").disabled=true; $("fAgain").disabled=true;
+}
+function revealFlash(){
+  if(revealed) return; revealed=true;
+  $("fside").textContent="English";
+  $("fw").hidden=false; $("ftip").hidden=false;
+  $("fGot").disabled=false; $("fAgain").disabled=false;
+}
+$("flash").addEventListener("click", revealFlash);
+$("flash").addEventListener("keydown",function(e){ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); revealFlash(); }});
+$("fGot").addEventListener("click",function(){
+  var w=flashOrder[fi]; bump(w,true); fGot++;
+  if(fi>=flashOrder.length-1){ updateWeakHint(); show("sStart"); return; }
+  fi++; showFlashCard();
+});
+$("fAgain").addEventListener("click",function(){
+  var w=flashOrder[fi]; bump(w,false); fAgain++;
+  flashOrder.push(w); // come back later in this round
+  if(fi>=flashOrder.length-1){ updateWeakHint(); show("sStart"); return; }
+  fi++; showFlashCard();
+});
+$("fHome").addEventListener("click",function(){ updateWeakHint(); show("sStart"); });
+$("mFlash").addEventListener("click", startFlash);
+
+load();
+updateWeakHint();
+})();
+</script>
+</body>
+</html>
