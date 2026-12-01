@@ -54,55 +54,51 @@ def fill_page2(page):
     insert_text(page, (275, 80), "26", fontsize=11, color=DARK)
     insert_text(page, (365, 80), "3G", fontsize=11, color=DARK)
 
-    # Mark-weighted answers: Q1–Q4 = 2 marks each; Q5 = 4 marks (longest).
-    # Place compact notes under each prompt in the yellow box, then fuller
-    # Q5 block + face copy in the white area below.
+    # Short F3 answers. Q5 gets a bit more (4 marks) but still simple.
     insert_box(
         page,
         pymupdf.Rect(288, 196, 575, 212),
-        "1. The huge open mouth + shut eyes. Laugh and scream look the same — strong B/W contrast.",
-        fontsize=6.5,
+        "1. The open mouth and shut eyes. Laugh and scream look the same.",
+        fontsize=7,
         color=DARK,
     )
     insert_box(
         page,
         pymupdf.Rect(288, 234, 575, 250),
-        "2. Teens/adults under identity & mental pressure; Chinese contemporary-art viewers (not kids).",
-        fontsize=6.5,
+        "2. For teens and adults who feel stress. Not for little kids.",
+        fontsize=7,
         color=DARK,
     )
     insert_box(
         page,
         pymupdf.Rect(288, 252, 575, 268),
-        "3. Yes — modern mental overload; society forces a “normal/happy face” that hides real feeling.",
-        fontsize=6.5,
+        "3. Yes. People hide real feelings behind a fake happy face.",
+        fontsize=7,
         color=DARK,
     )
     insert_box(
         page,
         pymupdf.Rect(288, 290, 575, 318),
-        "4. Links to my drawings 傷心/絕望/混亂: calm outside, chaos vortex inside (school stress).",
-        fontsize=6.5,
+        "4. Like my drawings 傷心/絕望/混亂. I look calm outside but feel chaos inside.",
+        fontsize=7,
         color=DARK,
     )
     insert_box(
         page,
         pymupdf.Rect(288, 340, 575, 365),
-        "5. Exaggerated face = symbol of inner state; emotion pushed until almost abstract (mask).",
-        fontsize=6.5,
+        "5. Big face expression = symbol of inner feeling / a mask.",
+        fontsize=7,
         color=DARK,
     )
-    # Fuller Q5 (4 marks) in white area left; copy face on the right
     insert_box(
         page,
         pymupdf.Rect(292, 372, 410, 492),
-        "Q5 detail (4 marks):\n"
-        "Core symbol = exaggerated facial expression as a mask of the inner mind. "
-        "In Second State, the repeated laughing/screaming face is not a cute portrait; "
-        "it shows conflict between outer performance and true feeling. "
-        "Serial panels + high-contrast monochrome make the person become a symbol of "
-        "emotional pressure / 混亂, matching my own 傷心–絕望 drawings.",
-        fontsize=6.3,
+        "Q5 more:\n"
+        "The laughing/screaming face is a mask. "
+        "It shows the feeling inside, not a pretty portrait. "
+        "The black-and-white and many panels make the emotion strong and almost abstract. "
+        "This matches my 傷心 and 混亂 drawings.",
+        fontsize=7,
         color=DARK,
     )
     add_image(page, ART / "p2_copy_face.jpg", pymupdf.Rect(412, 375, 535, 492))
