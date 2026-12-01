@@ -9,7 +9,7 @@ import pymupdf
 
 ROOT = Path("/workspace/va_fill")
 SRC = ROOT / "workbook_blank.pdf"
-OUT = ROOT / "workbook_filled.pdf"
+OUT = ROOT / "SHEK_Yu_Ho_My_Unique_Self_FILLED_pages1-12.pdf"
 ART = ROOT / "art"
 FONT = "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc"
 
@@ -54,42 +54,58 @@ def fill_page2(page):
     insert_text(page, (275, 80), "26", fontsize=11, color=DARK)
     insert_text(page, (365, 80), "3G", fontsize=11, color=DARK)
 
-    insert_text(
+    # Mark-weighted answers: Q1–Q4 = 2 marks each; Q5 = 4 marks (longest).
+    # Place compact notes under each prompt in the yellow box, then fuller
+    # Q5 block + face copy in the white area below.
+    insert_box(
         page,
-        (300, 208),
-        "-> open-mouth faces: laugh becomes scream; honest + uncomfortable",
-        fontsize=7,
-        color=DARK,
-    )
-    insert_text(
-        page,
-        (300, 246),
-        "-> teens/adults under identity & mental pressure (HK/Chinese art viewers)",
-        fontsize=7,
-        color=DARK,
-    )
-    insert_text(
-        page,
-        (300, 265),
-        "-> yes: hidden stress, overload, forced normal face in society",
-        fontsize=7,
-        color=DARK,
-    )
-    insert_text(
-        page,
-        (300, 303),
-        "-> my drawings 傷心/絕望/混亂 — calm outside, chaos vortex inside",
-        fontsize=7,
+        pymupdf.Rect(288, 196, 575, 212),
+        "1. The huge open mouth + shut eyes. Laugh and scream look the same — strong B/W contrast.",
+        fontsize=6.5,
         color=DARK,
     )
     insert_box(
         page,
-        pymupdf.Rect(300, 348, 570, 365),
-        "exaggerated face as mask of inner state; emotion almost abstract",
-        fontsize=7,
+        pymupdf.Rect(288, 234, 575, 250),
+        "2. Teens/adults under identity & mental pressure; Chinese contemporary-art viewers (not kids).",
+        fontsize=6.5,
         color=DARK,
     )
-    add_image(page, ART / "p2_copy_face.jpg", pymupdf.Rect(320, 375, 520, 492))
+    insert_box(
+        page,
+        pymupdf.Rect(288, 252, 575, 268),
+        "3. Yes — modern mental overload; society forces a “normal/happy face” that hides real feeling.",
+        fontsize=6.5,
+        color=DARK,
+    )
+    insert_box(
+        page,
+        pymupdf.Rect(288, 290, 575, 318),
+        "4. Links to my drawings 傷心/絕望/混亂: calm outside, chaos vortex inside (school stress).",
+        fontsize=6.5,
+        color=DARK,
+    )
+    insert_box(
+        page,
+        pymupdf.Rect(288, 340, 575, 365),
+        "5. Exaggerated face = symbol of inner state; emotion pushed until almost abstract (mask).",
+        fontsize=6.5,
+        color=DARK,
+    )
+    # Fuller Q5 (4 marks) in white area left; copy face on the right
+    insert_box(
+        page,
+        pymupdf.Rect(292, 372, 410, 492),
+        "Q5 detail (4 marks):\n"
+        "Core symbol = exaggerated facial expression as a mask of the inner mind. "
+        "In Second State, the repeated laughing/screaming face is not a cute portrait; "
+        "it shows conflict between outer performance and true feeling. "
+        "Serial panels + high-contrast monochrome make the person become a symbol of "
+        "emotional pressure / 混亂, matching my own 傷心–絕望 drawings.",
+        fontsize=6.3,
+        color=DARK,
+    )
+    add_image(page, ART / "p2_copy_face.jpg", pymupdf.Rect(412, 375, 535, 492))
 
 
 def fill_page3(page):
