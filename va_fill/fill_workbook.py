@@ -54,39 +54,39 @@ def fill_page2(page):
     insert_text(page, (275, 80), "26", fontsize=11, color=DARK)
     insert_text(page, (365, 80), "3G", fontsize=11, color=DARK)
 
-    # Short F3 answers. Q5 gets a bit more (4 marks) but still simple.
+    # Short F3 answers from class notes PDF + his drawings.
     insert_box(
         page,
         pymupdf.Rect(288, 196, 575, 212),
-        "1. The open mouth and shut eyes. Laugh and scream look the same.",
+        "1. The big laugh face. It looks happy but also scary / fake.",
         fontsize=7,
         color=DARK,
     )
     insert_box(
         page,
         pymupdf.Rect(288, 234, 575, 250),
-        "2. For teens and adults who feel stress. Not for little kids.",
+        "2. For teens and adults. People who think about real vs fake feelings.",
         fontsize=7,
         color=DARK,
     )
     insert_box(
         page,
         pymupdf.Rect(288, 252, 575, 268),
-        "3. Yes. People hide real feelings behind a fake happy face.",
+        "3. Yes. Social masks / fake smiles. Like social media vs real self.",
         fontsize=7,
         color=DARK,
     )
     insert_box(
         page,
         pymupdf.Rect(288, 290, 575, 318),
-        "4. Like my drawings 傷心/絕望/混亂. I look calm outside but feel chaos inside.",
+        "4. Like my 傷心/絕望/混亂 drawings. Calm outside, chaos inside.",
         fontsize=7,
         color=DARK,
     )
     insert_box(
         page,
         pymupdf.Rect(288, 340, 575, 365),
-        "5. Big face expression = symbol of inner feeling / a mask.",
+        "5. The face as a social mask — outer smile vs inner true feeling.",
         fontsize=7,
         color=DARK,
     )
@@ -94,10 +94,11 @@ def fill_page2(page):
         page,
         pymupdf.Rect(292, 372, 410, 492),
         "Q5 more:\n"
-        "The laughing/screaming face is a mask. "
-        "It shows the feeling inside, not a pretty portrait. "
-        "The black-and-white and many panels make the emotion strong and almost abstract. "
-        "This matches my 傷心 and 混亂 drawings.",
+        "Core symbol = exaggerated face as a mask.\n"
+        "It shows private self vs public face.\n"
+        "Not a perfect propaganda smile.\n"
+        "Black-and-white + 4 panels make it strong.\n"
+        "Matches my 傷心 / 混亂 drawings.",
         fontsize=7,
         color=DARK,
     )
