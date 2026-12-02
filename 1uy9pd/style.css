@@ -54,13 +54,13 @@ h1{font-size:clamp(2.2rem,5vw,3.6rem)}h2{font-size:clamp(1.7rem,3.6vw,2.6rem)}h3
 .stagger > *:nth-child(8){animation-delay:calc(var(--stagger)*7)}
 @keyframes riseIn{to{opacity:1;transform:none}}
 
-/* Cover deco rise with Aurelian delays */
-.cover-rise .kicker,.cover-rise h1,.cover-rise .lead,.cover-rise .click-hint{opacity:0;animation:riseIn 1s var(--ease-deco) forwards}
-.cover-rise .kicker{animation-delay:.25s}
-.cover-rise h1{animation-duration:1.2s;animation-delay:.35s}
-.cover-rise .lead{animation-delay:.6s}
-.cover-rise .click-hint{animation-delay:.75s}
-.slide.on .cover-rise .kicker,.slide.on .cover-rise h1,.slide.on .cover-rise .lead,.slide.on .cover-rise .click-hint{/* restart via JS class toggle */}
+/* Cover deco rise — gated on .enter-on so slide 11 (and revisit) can replay */
+.cover-rise .kicker,.cover-rise h1,.cover-rise .lead,.cover-rise .click-hint{opacity:0;transform:translateY(var(--rise))}
+.enter-on .cover-rise .kicker,.enter-on .cover-rise h1,.enter-on .cover-rise .lead,.enter-on .cover-rise .click-hint{animation:riseIn 1s var(--ease-deco) forwards}
+.enter-on .cover-rise .kicker{animation-delay:.25s}
+.enter-on .cover-rise h1{animation-duration:1.2s;animation-delay:.35s}
+.enter-on .cover-rise .lead{animation-delay:.6s}
+.enter-on .cover-rise .click-hint{animation-delay:.75s}
 
 /* SVG pathLength draw (Aurelian) */
 .draw-frame{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);pointer-events:none;z-index:3}
@@ -92,11 +92,13 @@ h1{font-size:clamp(2.2rem,5vw,3.6rem)}h2{font-size:clamp(1.7rem,3.6vw,2.6rem)}h3
 .enter-on .scale-beam{animation:tipSpring .9s var(--spring) both, tip 2.8s ease-in-out 1s infinite}
 @keyframes tipSpring{0%{transform:rotate(-18deg) scaleX(.92)}60%{transform:rotate(12deg)}100%{transform:rotate(-8deg)}}
 @keyframes tip{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(10deg)}}
+.scale-item{opacity:0}
 .enter-on .scale-item{animation:slap .45s var(--spring) both}
 .enter-on .scale-item:first-child{animation-delay:40ms}
 .enter-on .scale-item:last-child{animation-delay:120ms}
 
 /* Chip slap (dignity flow) */
+.flow .chip{opacity:0}
 .enter-on .flow .chip{animation:slap .38s var(--spring) both}
 .enter-on .flow .chip:nth-child(1){--i:0;animation-delay:60ms}
 .enter-on .flow .chip:nth-child(3){--i:1;animation-delay:100ms}
@@ -107,6 +109,7 @@ h1{font-size:clamp(2.2rem,5vw,3.6rem)}h2{font-size:clamp(1.7rem,3.6vw,2.6rem)}h3
 .mirror-wrap .sheen{position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.45) 48%,transparent 62%);mix-blend-mode:screen;transform:translateX(-120%) skewX(-8deg);animation:none}
 .mirror-wrap .sheen.run,.enter-on .mirror-wrap .sheen{animation:sheenSweep 1.2s var(--ease-deco) both}
 @keyframes sheenSweep{to{transform:translateX(190%) skewX(-8deg)}}
+.reflect-card{opacity:0;transform:translateY(var(--rise))}
 .enter-on .reflect-card{animation:riseIn .55s var(--ease-deco) both}
 .enter-on .reflect-card:nth-child(1){animation-delay:80ms}
 .enter-on .reflect-card:nth-child(2){animation-delay:140ms}
@@ -224,8 +227,8 @@ h1{font-size:clamp(2.2rem,5vw,3.6rem)}h2{font-size:clamp(1.7rem,3.6vw,2.6rem)}h3
 .choices button.on{border-color:var(--gold);background:rgba(212,163,92,.18)}
 .choices button.ok{border-color:var(--jade2);background:rgba(47,143,114,.25)}
 .choices button.bad{border-color:var(--cinnabar);background:rgba(196,90,59,.18)}
-/* Opus Aurelian foil (touch-safe; not :hover-only) */
-.foil-title{background:linear-gradient(100deg,#8c6d1c 0%,#d4af37 22%,#f5e3a1 38%,#fffaf0 46%,#f5e3a1 54%,#d4af37 70%,#8c6d1c 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:foilSweep 7s 1.2s cubic-bezier(.62,.04,.26,1) infinite}
+/* Opus Aurelian foil (touch-safe; not :hover-only). gold2 fallback if clip unsupported */
+.foil-title{color:var(--gold2);background:linear-gradient(100deg,#8c6d1c 0%,#d4af37 22%,#f5e3a1 38%,#fffaf0 46%,#f5e3a1 54%,#d4af37 70%,#8c6d1c 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:foilSweep 7s 1.2s cubic-bezier(.62,.04,.26,1) infinite}
 @keyframes foilSweep{0%,58%{background-position:100% 0}100%{background-position:-60% 0}}
 .hint-box,.answer-box{margin-top:12px;padding:12px;border-radius:12px;background:rgba(0,0,0,.2);line-height:1.5}
 .answer-box h4{margin:0 0 6px;color:var(--gold2)}
@@ -260,12 +263,15 @@ h1{font-size:clamp(2.2rem,5vw,3.6rem)}h2{font-size:clamp(1.7rem,3.6vw,2.6rem)}h3
 .tone-light .timeline p{margin:.3rem 0 0}
 
 @media (prefers-reduced-motion:reduce){
-  .slide,.stagger > *,.anim-fade,.anim-pop,.anim-float,.mirror-wrap .sheen,.scale-beam,.vs-card img.prop,.splash,.foil-title,
+  .stagger > *,.anim-fade,.anim-pop,.anim-float,.mirror-wrap .sheen,.scale-beam,.vs-card img.prop,.splash,.foil-title,
   .cover-rise .kicker,.cover-rise h1,.cover-rise .lead,.cover-rise .click-hint,
-  .draw-frame path,.enter-on .slap-bank > *,.enter-on .tilt-bank .vs-card,.enter-on .tilt-bank .vs-mid,
-  .enter-on .scale-beam,.enter-on .scale-item,.enter-on .flow .chip,.enter-on .reflect-card,
+  .draw-frame path,.slap-bank > *,.tilt-bank .vs-card,.tilt-bank .vs-mid,
+  .scale-item,.flow .chip,.reflect-card,
   .game-enter #wheel,.game-enter .hub,.game-enter .q-inline,.stamp-card.open .stamp{
     animation:none!important;transition:none!important;opacity:1!important;transform:none!important;visibility:visible!important
   }
-  .foil-title{color:var(--gold2);background:none;-webkit-background-clip:unset;background-clip:unset}
+  /* Do NOT force every .slide to opacity:1 — that stacks all 11 pages */
+  .slide{transition:none!important;animation:none!important}
+  .slide.on{opacity:1!important;transform:none!important}
+  .foil-title{color:var(--gold2);-webkit-text-fill-color:var(--gold2);background:none;-webkit-background-clip:unset;background-clip:unset}
 }
