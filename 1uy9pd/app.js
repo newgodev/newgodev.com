@@ -626,8 +626,11 @@
     if (choices) {
       choices.querySelectorAll("button").forEach((btn) => {
         btn.onclick = () => {
-          choices.querySelectorAll("button").forEach((x) => x.classList.remove("ok", "bad"));
-          btn.classList.add("ok");
+          // Select only — do NOT grade until「睇答案」
+          choices.querySelectorAll("button").forEach((x) =>
+            x.classList.remove("on", "ok", "bad")
+          );
+          btn.classList.add("on");
           pickedChoice = btn.dataset.value;
         };
       });
@@ -714,14 +717,6 @@
     bakeWheel();
     drawWheel();
   };
-
-  /* Foil title CSS hook (Opus Aurelian foil pattern) */
-  const style = document.createElement("style");
-  style.textContent =
-    ".foil-title{background:linear-gradient(100deg,#8c6d1c 0%,#d4af37 22%,#f5e3a1 38%,#fffaf0 46%,#f5e3a1 54%,#d4af37 70%,#8c6d1c 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:foilSweep 7s 1.2s cubic-bezier(.62,.04,.26,1) infinite}" +
-    "@keyframes foilSweep{0%,58%{background-position:100% 0}100%{background-position:-60% 0}}" +
-    "@media (prefers-reduced-motion:reduce){.foil-title{animation:none;color:var(--gold2);background:none;-webkit-background-clip:unset;background-clip:unset}}";
-  document.head.appendChild(style);
 
   window.addEventListener("keydown", (e) => {
     if (mode === "deck") {
