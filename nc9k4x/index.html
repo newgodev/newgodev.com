@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<script>if(location.protocol==="http:")location.replace("https://"+location.host+location.pathname+location.search);</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>GTA Neon City - Thonny launcher</title>
+<style>
+body{font:17px/1.6 "Segoe UI","Noto Sans TC",sans-serif;background:#0b0b16;color:#dfe6ff;max-width:760px;margin:0 auto;padding:24px}
+h1{color:#00e5ff;margin-bottom:0}h2{color:#ffb300;margin-top:1.6em}
+pre{background:#14142a;border:1px solid #2a2a55;padding:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;user-select:all}
+a{color:#00e5ff}small{color:#8a93b8}
+</style>
+</head>
+<body>
+<h1>GTA Neon City</h1>
+<small>No admin needed. Thonny only. 唔使管理員，淨係 Thonny 就得。</small>
+
+<h2>繁體中文</h2>
+<ol>
+<li>開 Thonny，新增一個空白檔案（File &gt; New）。</li>
+<li>貼上下面呢一行，按綠色 Run 掣（或 F5）：</li>
+</ol>
+<pre>import urllib.request as u; exec(u.urlopen("https://newgodev.com/nc9k4x/launcher.py").read().decode("utf-8"))</pre>
+<ol start="3">
+<li>等視窗跑完（第一次要下載同安裝，幾 GB，可以中途關機；再 Run 會由斷開嘅地方繼續）。</li>
+<li>遊戲會自動打開。之後每次都係貼同一行、Run，就即刻開。</li>
+</ol>
+
+<h2>English</h2>
+<ol>
+<li>Open Thonny and create a new empty file (File &gt; New).</li>
+<li>Paste the line above and press the green Run button (F5).</li>
+<li>Wait for the window to finish. The first run downloads and installs several GB; it resumes where it stopped if you close it.</li>
+<li>The game opens by itself. Next time the same line starts it straight away.</li>
+</ol>
+
+<h2>If it stops</h2>
+<ul>
+<li>Not enough space / 空間唔夠: put a folder on a USB or D: drive and use <code>--home E:\NeonCity</code> (Thonny: Run &gt; Run current script with arguments is not available; copy the file locally and set <code>NEON_HOME</code>), or free some disk.</li>
+<li>Packages failed / 套件裝唔到: Thonny &gt; Tools &gt; Manage packages, install <code>ursina</code> <code>panda3d</code> <code>pillow</code> <code>numpy</code>, then Run again.</li>
+<li>Log / 記錄: <code>%LOCALAPPDATA%\NeonCity\launcher.log</code></li>
+</ul>
+<p><a href="launcher.py">launcher.py</a></p>
+</body>
+</html>
