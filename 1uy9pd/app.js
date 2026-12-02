@@ -42,21 +42,25 @@
   const $ = (id) => document.getElementById(id);
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* 11 slides — Style C magazine alternating dark/light
-     Motions adapted from Opus 5.5 / Fable 5.2 open demos:
-     stagger rise (60ms), foil/sheen, stamp overshoot, tip spring, splash */
+  /* Motion map (cookbook): each slide ≥1 intentional enter — not shared fade alone
+     1 cover rise+draw+foil+splash | 2 slap-bank 60ms | 3 tilt spring+splash
+     4 slap scenes | 5 foil sheen streak | 6 tip spring | 7 tilt spring
+     8 chip slap | 9 Volcán stamp | 10 count-up+stagger | 11 foil+rise
+     Wheel: canvas rAF ease-out + game-enter nudge */
   const SLIDES = [
     {
       tone: "dark",
-      html: `<div class="slide-inner hero">
-        <div class="stagger">
+      motion: "cover-rise+draw+foil+splash",
+      html: `<div class="slide-inner hero" data-enter="cover">
+        <div class="cover-rise">
           <p class="kicker">循道中學 · 中三 3G · 第5組</p>
           <h1 class="foil-title">孟子：仁愛謙和</h1>
           <p class="lead">仁愛謙和 · 三反其身 · 捨生取義 · 以德服人 · 天賦尊嚴</p>
           <p class="click-hint">下一頁開始 · 全螢幕更穩</p>
         </div>
-        <div class="hero-media anim-pop d2">
+        <div class="hero-media">
           <img src="./assets/art/hero-cover.jpg" alt="孟子專題封面">
+          <svg class="draw-frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 4 H96 V96 H4 Z"/></svg>
           <div class="aura" aria-hidden="true"></div>
           <div class="splash" data-splash aria-hidden="true"></div>
         </div>
@@ -64,51 +68,29 @@
     },
     {
       tone: "light",
-      html: `<div class="slide-inner">
+      motion: "slap-stagger-60ms",
+      html: `<div class="slide-inner" data-enter="slap">
         <p class="kicker">範圍地圖 · 撳卡睇例子</p>
         <h2>第5組重點一覽</h2>
-        <div class="map-grid stagger">
-          <article class="map-card" data-tap>
-            <h3><span class="status-dot"></span>仁愛謙和</h3>
-            <p>仁愛、恭敬謙讓、和為貴</p>
-            <p class="eg">例子：share 筆記；排隊唔插隊；輸完都唔互怪</p>
-          </article>
-          <article class="map-card" data-tap>
-            <h3><span class="status-dot"></span>三反其身</h3>
-            <p>唔順利 → 先反省仁／智／敬</p>
-            <p class="eg">例子：朋友疏遠 → 先問自己做得夠唔夠</p>
-          </article>
-          <article class="map-card" data-tap>
-            <h3><span class="status-dot"></span>捨生取義</h3>
-            <p>魚＝舒服；熊掌＝義 → 取義</p>
-            <p class="eg">例子：唔抄功課；見欺負要出聲</p>
-          </article>
-          <article class="map-card" data-tap>
-            <h3><span class="status-dot"></span>德服 vs 力服</h3>
-            <p>心悅誠服 vs 暫時俯首</p>
-            <p class="eg">例子：公道帶頭 vs 罰分恐嚇</p>
-          </article>
-          <article class="map-card" data-tap>
-            <h3><span class="status-dot"></span>天賦尊嚴</h3>
-            <p>憐憫＋羞恥 → 仁義人格</p>
-            <p class="eg">例子：扶跌倒＝惻隱；厭抄襲＝羞惡</p>
-          </article>
-          <article class="map-card" data-tap>
-            <h3><span class="status-dot"></span>《孟子》</h3>
-            <p>七篇語錄；君子美德</p>
-            <p class="eg">例子：幫人進步；講到做到</p>
-          </article>
+        <div class="map-grid slap-bank">
+          <article class="map-card" data-tap style="--i:0;--r:-4"><h3><span class="status-dot"></span>仁愛謙和</h3><p>仁愛、恭敬謙讓、和為貴</p><p class="eg">例子：share 筆記；排隊唔插隊；輸完都唔互怪</p></article>
+          <article class="map-card" data-tap style="--i:1;--r:3"><h3><span class="status-dot"></span>三反其身</h3><p>唔順利 → 先反省仁／智／敬</p><p class="eg">例子：朋友疏遠 → 先問自己做得夠唔夠</p></article>
+          <article class="map-card" data-tap style="--i:2;--r:-2"><h3><span class="status-dot"></span>捨生取義</h3><p>魚＝舒服；熊掌＝義 → 取義</p><p class="eg">例子：唔抄功課；見欺負要出聲</p></article>
+          <article class="map-card" data-tap style="--i:3;--r:5"><h3><span class="status-dot"></span>德服 vs 力服</h3><p>心悅誠服 vs 暫時俯首</p><p class="eg">例子：公道帶頭 vs 罰分恐嚇</p></article>
+          <article class="map-card" data-tap style="--i:4;--r:-3"><h3><span class="status-dot"></span>天賦尊嚴</h3><p>憐憫＋羞恥 → 仁義人格</p><p class="eg">例子：扶跌倒＝惻隱；厭抄襲＝羞惡</p></article>
+          <article class="map-card" data-tap style="--i:5;--r:2"><h3><span class="status-dot"></span>《孟子》</h3><p>七篇語錄；君子美德</p><p class="eg">例子：幫人進步；講到做到</p></article>
         </div>
         <p class="click-hint">撳每一格 → 出校園例子</p>
       </div>`
     },
     {
       tone: "dark",
-      html: `<div class="slide-inner">
+      motion: "tilt-spring+splash",
+      html: `<div class="slide-inner" data-enter="tilt">
         <p class="kicker">開場互動 · 全班投票</p>
         <h2>如果你是班長，你揀邊種？</h2>
         <p class="lead">撳左邊或右邊作答。</p>
-        <div class="vs">
+        <div class="vs tilt-bank">
           <button type="button" class="vs-card" data-vote="force">
             <img class="prop" src="./assets/art/halberd.png" alt="武力">
             <h3>以力服人</h3>
@@ -126,35 +108,22 @@
     },
     {
       tone: "light",
-      html: `<div class="slide-inner">
+      motion: "slap-scenes-40ms",
+      html: `<div class="slide-inner" data-enter="slap">
         <p class="kicker">仁愛謙和 · 三點精神</p>
         <h2>義禮的主要精神</h2>
-        <div class="grid3 stagger">
-          <article class="scene" data-tap>
-            <span class="tag">一</span>
-            <h3>強調仁愛</h3>
-            <p>為君、為臣、為民都應遵守的思想基礎。</p>
-            <p class="secret">心存仁愛 → 行為高尚偉大。</p>
-          </article>
-          <article class="scene" data-tap>
-            <span class="tag">二</span>
-            <h3>恭敬與謙讓</h3>
-            <p>得信任、少恥辱與失誤；矛盾消解。</p>
-            <p class="secret">互相尊重謙讓 → 衝突可避免。</p>
-          </article>
-          <article class="scene" data-tap>
-            <span class="tag">三</span>
-            <h3>和為貴</h3>
-            <p>和平安定是多數人心願，前提是仁愛。</p>
-            <p class="secret">冇愛人的心 → 難有義禮行為 → 難達和平安定。</p>
-          </article>
+        <div class="grid3 slap-bank">
+          <article class="scene" data-tap style="--i:0;--r:-6"><span class="tag">一</span><h3>強調仁愛</h3><p>為君、為臣、為民都應遵守的思想基礎。</p><p class="secret">心存仁愛 → 行為高尚偉大。</p></article>
+          <article class="scene" data-tap style="--i:1;--r:4"><span class="tag">二</span><h3>恭敬與謙讓</h3><p>得信任、少恥辱與失誤；矛盾消解。</p><p class="secret">互相尊重謙讓 → 衝突可避免。</p></article>
+          <article class="scene" data-tap style="--i:2;--r:-3"><span class="tag">三</span><h3>和為貴</h3><p>和平安定是多數人心願，前提是仁愛。</p><p class="secret">冇愛人的心 → 難有義禮行為 → 難達和平安定。</p></article>
         </div>
         <p class="note-warn">頁11第二點末有排版錯接句——教課時勿當正確論點；正確因果在第三點。</p>
       </div>`
     },
     {
       tone: "dark",
-      html: `<div class="slide-inner sanfan">
+      motion: "foil-sheen-streak",
+      html: `<div class="slide-inner sanfan" data-enter="sheen">
         <button type="button" class="mirror-wrap" data-mirror aria-label="銅鏡：三反其身">
           <img src="./assets/art/bronze-mirror.png" alt="青銅鏡">
           <span class="sheen" aria-hidden="true"></span>
@@ -162,23 +131,21 @@
         <div>
           <p class="kicker">三反其身</p>
           <h2>對自己的行為再三反省</h2>
-          <div class="reflect-card anim-fade d1"><b>愛人不親</b> → 反省「仁」</div>
-          <div class="reflect-card anim-fade d2"><b>治人不得</b> → 反省「智」</div>
-          <div class="reflect-card anim-fade d3"><b>禮人不答</b> → 反省「敬」</div>
+          <div class="reflect-card" data-reflect><b>愛人不親</b> → 反省「仁」</div>
+          <div class="reflect-card" data-reflect><b>治人不得</b> → 反省「智」</div>
+          <div class="reflect-card" data-reflect><b>禮人不答</b> → 反省「敬」</div>
           <blockquote class="quote">只要自己的身心都端正了，天下的人自然會向你歸順。</blockquote>
         </div>
       </div>`
     },
     {
       tone: "light",
-      html: `<div class="slide-inner">
+      motion: "tip-spring",
+      html: `<div class="slide-inner" data-enter="tip">
         <p class="kicker">生命與義禮 · 《告子上》</p>
         <h2>捨魚取熊掌 · 捨生取義</h2>
         <div class="scale-stage">
-          <div class="scale-item">
-            <img class="anim-float" src="./assets/art/fish.png" alt="魚">
-            <p>魚 · 生命</p>
-          </div>
+          <div class="scale-item"><img class="anim-float" src="./assets/art/fish.png" alt="魚"><p>魚 · 生命</p></div>
           <div>
             <div class="scale-beam" aria-hidden="true"></div>
             <div class="bars">
@@ -186,89 +153,66 @@
               <div><small>義禮</small><div class="bar-line right"><i></i></div></div>
             </div>
           </div>
-          <div class="scale-item">
-            <img class="anim-float d2" src="./assets/art/bear-vessel.png" alt="熊掌">
-            <p>熊掌 · 義</p>
-          </div>
+          <div class="scale-item"><img class="anim-float d2" src="./assets/art/bear-vessel.png" alt="熊掌"><p>熊掌 · 義</p></div>
         </div>
-        <blockquote class="quote">孟子曰：「魚，我所欲也；熊掌，亦我所欲也，二者不可得兼，<strong>捨</strong>魚而取熊掌者也。生，亦我所欲也；義，亦我所欲也。二者不可得兼，<strong>捨</strong>生而取義者也。」</blockquote>
-        <p class="click-hint">原文用「捨」，唔係「舍」。</p>
+        <blockquote class="quote">孟子曰：「魚，我所欲也；熊掌，亦我所欲也，二者不可得兼，捨魚而取熊掌者也。生，亦我所欲也；義，亦我所欲也。二者不可得兼，捨生而取義者也。」（《孟子・告子上》）</blockquote>
+        <p class="click-hint">原文用「捨魚」「捨生」，跟筆記。</p>
       </div>`
     },
     {
       tone: "dark",
-      html: `<div class="slide-inner">
+      motion: "tilt-spring",
+      html: `<div class="slide-inner" data-enter="tilt">
         <p class="kicker">以德服人</p>
         <h2>主觀覺悟，不能外力強迫</h2>
-        <div class="vs">
-          <div class="vs-card">
-            <img class="prop" src="./assets/art/lamp.png" alt="德">
-            <h3>王者 · 德行</h3>
-            <p>→ 心悅誠服</p>
-          </div>
+        <div class="vs tilt-bank">
+          <div class="vs-card"><img class="prop" src="./assets/art/lamp.png" alt="德"><h3>王者 · 德行</h3><p>→ 心悅誠服</p></div>
           <div class="vs-mid">VS</div>
-          <div class="vs-card">
-            <img class="prop" src="./assets/art/halberd.png" alt="力">
-            <h3>霸者 · 武力</h3>
-            <p>→ 暫時俯首</p>
-          </div>
+          <div class="vs-card"><img class="prop" src="./assets/art/halberd.png" alt="力"><h3>霸者 · 武力</h3><p>→ 暫時俯首</p></div>
         </div>
         <p class="quote">君子應該以德服人。</p>
       </div>`
     },
     {
       tone: "light",
-      html: `<div class="slide-inner">
+      motion: "chip-slap+stagger",
+      html: `<div class="slide-inner" data-enter="chips">
         <p class="kicker">人格論 · 天賦尊嚴</p>
         <h2>憐憫＋羞恥 → 尊嚴人格</h2>
-        <div class="flow stagger">
-          <span class="chip">憐憫之心</span><span class="arrow">→</span>
-          <span class="chip">羞恥之心</span><span class="arrow">→</span>
-          <span class="chip">仁義之心</span><span class="arrow">→</span>
-          <span class="chip">尊嚴人格</span>
+        <div class="flow">
+          <span class="chip" style="--r:-4">憐憫之心</span><span class="arrow">→</span>
+          <span class="chip" style="--r:3">羞恥之心</span><span class="arrow">→</span>
+          <span class="chip" style="--r:-2">仁義之心</span><span class="arrow">→</span>
+          <span class="chip" style="--r:5">尊嚴人格</span>
         </div>
-        <div class="virtue-grid stagger">
-          <span>成人之美與人為善</span>
-          <span>寬容見人長處</span>
-          <span>言行一致真誠</span>
-          <span>正直不投機</span>
-          <span>正確認識自己</span>
-          <span>面對讚賞誹謗清醒坦蕩</span>
+        <div class="virtue-grid slap-bank">
+          <span style="--i:0;--r:-3">成人之美與人為善</span>
+          <span style="--i:1;--r:4">寬容見人長處</span>
+          <span style="--i:2;--r:-5">言行一致真誠</span>
+          <span style="--i:3;--r:2">正直不投機</span>
+          <span style="--i:4;--r:-2">正確認識自己</span>
+          <span style="--i:5;--r:3">面對讚賞誹謗清醒坦蕩</span>
         </div>
       </div>`
     },
     {
       tone: "dark",
-      html: `<div class="slide-inner">
+      motion: "volcan-stamp",
+      html: `<div class="slide-inner" data-enter="stamp">
         <p class="kicker">校園印章 · 撳卡蓋印</p>
         <h2>君子美德落地</h2>
-        <div class="grid2">
-          <article class="scene stamp-card" data-stamp>
-            <h3>成人之美</h3>
-            <p>同學做得好，真心恭喜，唔搶功。</p>
-            <div class="stamp">美</div>
-          </article>
-          <article class="scene stamp-card" data-stamp>
-            <h3>言行一致</h3>
-            <p>講到做到，唔開空頭支票。</p>
-            <div class="stamp">誠</div>
-          </article>
-          <article class="scene stamp-card" data-stamp>
-            <h3>正直不投機</h3>
-            <p>唔靠 compactness 換分；守底線。</p>
-            <div class="stamp">正</div>
-          </article>
-          <article class="scene stamp-card" data-stamp>
-            <h3>清醒坦蕩</h3>
-            <p>讚賞誹謗都唔失方寸。</p>
-            <div class="stamp">坦</div>
-          </article>
+        <div class="grid2 slap-bank">
+          <article class="scene stamp-card" data-stamp style="--i:0;--r:-6"><h3>成人之美</h3><p>同學做得好，真心恭喜，唔搶功。</p><div class="stamp">美</div></article>
+          <article class="scene stamp-card" data-stamp style="--i:1;--r:5"><h3>言行一致</h3><p>講到做到，唔開空頭支票。</p><div class="stamp">誠</div></article>
+          <article class="scene stamp-card" data-stamp style="--i:2;--r:-4"><h3>正直不投機</h3><p>唔靠走捷徑換分；守底線。</p><div class="stamp">正</div></article>
+          <article class="scene stamp-card" data-stamp style="--i:3;--r:3"><h3>清醒坦蕩</h3><p>讚賞誹謗都唔失方寸。</p><div class="stamp">坦</div></article>
         </div>
       </div>`
     },
     {
       tone: "light",
-      html: `<div class="slide-inner">
+      motion: "count-up+stagger-rise",
+      html: `<div class="slide-inner" data-enter="stats">
         <p class="kicker">《孟子》簡介</p>
         <h2>語錄體 · 七篇</h2>
         <div class="stat-row stagger">
@@ -278,18 +222,19 @@
           <div class="stat"><b data-count="70">0</b><span>餘家注</span></div>
         </div>
         <div class="timeline stagger">
-          <article><h3>作者</h3><p>作者三說；篇首取二三字為篇名；每篇分上下。</p></article>
-          <article><h3>漢唐</h3><p>西漢文帝設傳記博士（後取消）；唐代韓愈推崇。</p></article>
-          <article><h3>清代前</h3><p>注家七十餘家，影響深遠。</p></article>
+          <article><h3>說一 · 自著</h3><p>孟子自己撰寫。</p></article>
+          <article><h3>說二 · 弟子所記</h3><p>萬章、公孫丑等追記。</p></article>
+          <article><h3>說三 · 合著</h3><p>孟子與其弟子一起寫成。</p></article>
         </div>
-        <p class="note-warn">範圍鎖定頁11–12、14；唔寫后羿殘句；唔寫第4／第6組。</p>
+        <p class="quote">語錄體。篇名取篇首二三字，每篇分上下。漢文帝曾立為傳記博士，其後取消。韓愈推崇孟子。歷代注家七十餘家。</p>
       </div>`
     },
     {
       tone: "dark",
-      html: `<div class="slide-inner stagger">
+      motion: "foil+cover-rise",
+      html: `<div class="slide-inner cover-rise" data-enter="cover">
         <p class="kicker">收束</p>
-        <h1>仁愛謙和 · 天賦尊嚴</h1>
+        <h1 class="foil-title">仁愛謙和 · 天賦尊嚴</h1>
         <p class="lead">今日記住：仁愛 → 謙讓 → 和；反省自己；捨生取義守底線；以德服人；憐憫與羞恥立人格。</p>
         <p class="quote">下一站：轉盤問答 → 抽座號，題目喺下面原位展開。</p>
         <p class="click-hint">撳「轉盤問答」或再撳下一頁</p>
@@ -338,6 +283,45 @@
     });
   }
 
+  /** Restart slide-specific cookbook enter (class toggle). */
+  function playEnter(slideEl) {
+    if (!slideEl) return;
+    slideEl.classList.remove("enter-on");
+    void slideEl.offsetWidth;
+    if (!reduced) slideEl.classList.add("enter-on");
+
+    replayStagger(slideEl);
+
+    const splash = slideEl.querySelector("[data-splash]");
+    if (splash && !reduced) {
+      splash.classList.remove("animate");
+      void splash.offsetWidth;
+      splash.classList.add("animate");
+    }
+
+    const sheen = slideEl.querySelector(".mirror-wrap .sheen");
+    if (sheen && !reduced) {
+      sheen.classList.remove("run");
+      void sheen.offsetWidth;
+      sheen.classList.add("run");
+    }
+
+    // Volcán stamps: auto slap-open on enter, staggered
+    const stamps = slideEl.querySelectorAll("[data-stamp]");
+    stamps.forEach((card, i) => {
+      card.classList.remove("open");
+      if (reduced) {
+        card.classList.add("open");
+        return;
+      }
+      window.setTimeout(() => {
+        card.classList.add("open");
+      }, 80 + i * 40);
+    });
+
+    if (slideEl.querySelector("[data-count]")) runCountUp(slideEl);
+  }
+
   function runCountUp(root) {
     if (!root) return;
     root.querySelectorAll("[data-count]").forEach((el) => {
@@ -370,32 +354,44 @@
       });
     });
     slideEl.querySelectorAll("[data-vote]").forEach((btn) => {
+      if (!btn.querySelector(".splash")) {
+        const splash = document.createElement("span");
+        splash.className = "splash";
+        splash.setAttribute("aria-hidden", "true");
+        btn.appendChild(splash);
+      }
       btn.addEventListener("click", () => {
         slideEl.querySelectorAll("[data-vote]").forEach((b) => b.classList.remove("picked"));
         btn.classList.add("picked");
+        const splash = btn.querySelector(".splash");
+        if (splash && !reduced) {
+          splash.classList.remove("animate");
+          void splash.offsetWidth;
+          splash.classList.add("animate");
+        }
         const msg = slideEl.querySelector("[data-vote-msg]");
         if (!msg) return;
         if (btn.getAttribute("data-vote") === "virtue") {
-          msg.textContent = "揀得啱方向：以德服人 → 心悅誠服。君子應該以德服人。";
+          msg.textContent = "王者以德行令人心悅誠服。這是主觀覺悟，不能由外力強迫。君子應該以德服人。";
         } else {
-          msg.textContent = "力服只得暫時俯首。孟子強調主觀覺悟，不能由外力強迫。";
+          msg.textContent = "霸者以武力使人暫時俯首。力只服口，心服先要主觀覺悟。";
         }
       });
     });
-    const splash = slideEl.querySelector("[data-splash]");
-    if (splash && !reduced) {
-      splash.classList.remove("animate");
-      void splash.offsetWidth;
-      splash.classList.add("animate");
-    }
     const mirror = slideEl.querySelector("[data-mirror]");
     if (mirror) {
       mirror.addEventListener("click", () => {
+        slideEl.querySelectorAll("[data-reflect]").forEach((card, i) => {
+          card.classList.remove("lit", "anim-pop");
+          window.setTimeout(() => {
+            card.classList.add("lit", "anim-pop");
+          }, reduced ? 0 : 40 + i * 80);
+        });
         const sheen = mirror.querySelector(".sheen");
         if (!sheen || reduced) return;
-        sheen.style.animation = "none";
+        sheen.classList.remove("run");
         void sheen.offsetWidth;
-        sheen.style.animation = "";
+        sheen.classList.add("run");
       });
     }
   }
@@ -405,6 +401,7 @@
     SLIDES.forEach((s, i) => {
       const el = document.createElement("section");
       el.className = "slide tone-" + s.tone + (i === 0 ? " on" : "");
+      el.dataset.motion = s.motion || "";
       el.innerHTML = s.html;
       wireSlide(el);
       deckEl.appendChild(el);
@@ -417,10 +414,8 @@
     slides.forEach((el, i) => {
       const on = i === idx;
       el.classList.toggle("on", on);
-      if (on) {
-        replayStagger(el);
-        if (el.querySelector("[data-count]")) runCountUp(el);
-      }
+      if (on) playEnter(el);
+      else el.classList.remove("enter-on");
     });
     $("pageLabel").textContent = idx + 1 + " / " + SLIDES.length;
     $("progressBar").style.width = ((idx + 1) / SLIDES.length) * 100 + "%";
@@ -433,12 +428,17 @@
     if (mode === "deck") {
       show(deckEl);
       hide(gameEl);
+      gameEl.classList.remove("game-enter");
       deckNav.classList.remove("is-hide");
+      updateDeckUI();
     } else {
       hide(deckEl);
       show(gameEl);
       deckNav.classList.remove("is-hide");
       $("progressBar").style.width = "100%";
+      gameEl.classList.remove("game-enter");
+      void gameEl.offsetWidth;
+      if (!reduced) gameEl.classList.add("game-enter");
       drawWheel();
     }
   }
@@ -682,7 +682,7 @@
     const dur = 4200;
     const t0 = performance.now();
     let lastSeg = -1;
-    const ease = (t) => 1 - Math.pow(1 - t, 4);
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
 
     function frame(now) {
       const p = Math.min(1, (now - t0) / dur);
@@ -719,17 +719,27 @@
   };
 
   window.addEventListener("keydown", (e) => {
-    if (mode === "deck") {
-      if (e.key === "ArrowRight" || e.key === " ") {
-        e.preventDefault();
-        $("nextBtn").click();
-      }
-      if (e.key === "ArrowLeft") $("prevBtn").click();
+    const tag = e.target && e.target.tagName;
+    if (tag === "TEXTAREA" || tag === "INPUT") return;
+    if (e.key === "f" || e.key === "F") {
+      e.preventDefault();
+      if (window.MX5FS && typeof window.MX5FS.toggleFs === "function") window.MX5FS.toggleFs();
       return;
     }
-    if (e.code === "Space" && !spinning) {
+    if (mode === "game") {
+      if ((e.key === " " || e.code === "Space") && !spinning && tag !== "BUTTON") {
+        e.preventDefault();
+        spin();
+      }
+      return;
+    }
+    if (tag === "BUTTON" && e.key === " ") return;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === " ") {
       e.preventDefault();
-      spin();
+      $("nextBtn").click();
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      e.preventDefault();
+      $("prevBtn").click();
     }
   });
 
@@ -740,5 +750,20 @@
     setMode("deck");
   } catch (err) {
     console.error("[1uy9pd]", err);
+  }
+
+  if (window.MX5FS && typeof window.MX5FS.wire === "function") {
+    if (!window.MX5FS.__did) {
+      const orig = window.MX5FS.wire.bind(window.MX5FS);
+      window.MX5FS.wire = function wireOnce() {
+        if (window.MX5FS.__did) {
+          if (typeof window.MX5FS.syncButtons === "function") window.MX5FS.syncButtons();
+          return;
+        }
+        window.MX5FS.__did = true;
+        return orig();
+      };
+    }
+    window.MX5FS.wire();
   }
 })();
