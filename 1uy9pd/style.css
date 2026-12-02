@@ -151,8 +151,12 @@ h1{font-size:clamp(2.2rem,5vw,3.6rem)}h2{font-size:clamp(1.7rem,3.6vw,2.6rem)}h3
 .q-inline h3{margin:.4rem 0 .8rem;font-size:1.25rem}
 .choices{display:grid;gap:8px;margin:10px 0}
 .choices button{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid rgba(240,215,164,.2);background:rgba(255,255,255,.04);color:var(--soft)}
+.choices button.on{border-color:var(--gold);background:rgba(212,163,92,.18)}
 .choices button.ok{border-color:var(--jade2);background:rgba(47,143,114,.25)}
 .choices button.bad{border-color:var(--cinnabar);background:rgba(196,90,59,.18)}
+/* Opus Aurelian foil (touch-safe; not :hover-only) */
+.foil-title{background:linear-gradient(100deg,#8c6d1c 0%,#d4af37 22%,#f5e3a1 38%,#fffaf0 46%,#f5e3a1 54%,#d4af37 70%,#8c6d1c 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:foilSweep 7s 1.2s cubic-bezier(.62,.04,.26,1) infinite}
+@keyframes foilSweep{0%,58%{background-position:100% 0}100%{background-position:-60% 0}}
 .hint-box,.answer-box{margin-top:12px;padding:12px;border-radius:12px;background:rgba(0,0,0,.2);line-height:1.5}
 .answer-box h4{margin:0 0 6px;color:var(--gold2)}
 
@@ -174,5 +178,6 @@ h1{font-size:clamp(2.2rem,5vw,3.6rem)}h2{font-size:clamp(1.7rem,3.6vw,2.6rem)}h3
   .brand small{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .slide,.stagger > *,.anim-fade,.anim-pop,.anim-float,.mirror-wrap .sheen,.scale-beam,.vs-card img.prop,.splash{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
+  .slide,.stagger > *,.anim-fade,.anim-pop,.anim-float,.mirror-wrap .sheen,.scale-beam,.vs-card img.prop,.splash,.foil-title{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
+  .foil-title{color:var(--gold2);background:none;-webkit-background-clip:unset;background-clip:unset}
 }
