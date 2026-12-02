@@ -225,7 +225,7 @@ h1{font-size:clamp(2.2rem,5vw,3.6rem)}h2{font-size:clamp(1.7rem,3.6vw,2.6rem)}h3
 .choices button.ok{border-color:var(--jade2);background:rgba(47,143,114,.25)}
 .choices button.bad{border-color:var(--cinnabar);background:rgba(196,90,59,.18)}
 /* Opus Aurelian foil (touch-safe; not :hover-only) */
-.foil-title{background:linear-gradient(100deg,#8c6d1c 0%,#d4af37 22%,#f5e3a1 38%,#fffaf0 46%,#f5e3a1 54%,#d4af37 70%,#8c6d1c 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:foilSweep 7s 1.2s cubic-bezier(.62,.04,.26,1) infinite}
+.foil-title{color:var(--gold2);background:linear-gradient(100deg,#8c6d1c 0%,#d4af37 22%,#f5e3a1 38%,#fffaf0 46%,#f5e3a1 54%,#d4af37 70%,#8c6d1c 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;animation:foilSweep 7s 1.2s cubic-bezier(.62,.04,.26,1) infinite}
 @keyframes foilSweep{0%,58%{background-position:100% 0}100%{background-position:-60% 0}}
 .hint-box,.answer-box{margin-top:12px;padding:12px;border-radius:12px;background:rgba(0,0,0,.2);line-height:1.5}
 .answer-box h4{margin:0 0 6px;color:var(--gold2)}
@@ -260,12 +260,14 @@ h1{font-size:clamp(2.2rem,5vw,3.6rem)}h2{font-size:clamp(1.7rem,3.6vw,2.6rem)}h3
 .tone-light .timeline p{margin:.3rem 0 0}
 
 @media (prefers-reduced-motion:reduce){
-  .slide,.stagger > *,.anim-fade,.anim-pop,.anim-float,.mirror-wrap .sheen,.scale-beam,.vs-card img.prop,.splash,.foil-title,
+  .stagger > *,.anim-fade,.anim-pop,.anim-float,.mirror-wrap .sheen,.scale-beam,.vs-card img.prop,.splash,.foil-title,
   .cover-rise .kicker,.cover-rise h1,.cover-rise .lead,.cover-rise .click-hint,
   .draw-frame path,.enter-on .slap-bank > *,.enter-on .tilt-bank .vs-card,.enter-on .tilt-bank .vs-mid,
   .enter-on .scale-beam,.enter-on .scale-item,.enter-on .flow .chip,.enter-on .reflect-card,
   .game-enter #wheel,.game-enter .hub,.game-enter .q-inline,.stamp-card.open .stamp{
     animation:none!important;transition:none!important;opacity:1!important;transform:none!important;visibility:visible!important
   }
+  .slide{transition:none!important;animation:none!important}
+  .slide.on{opacity:1!important}
   .foil-title{color:var(--gold2);background:none;-webkit-background-clip:unset;background-clip:unset}
 }
