@@ -1,0 +1,749 @@
+(() => {
+  "use strict";
+
+  const FALLBACK_QS = [
+    {
+      diff: "easy",
+      q: "仁愛謙和的第一個重點是？",
+      type: "mc",
+      choices: ["強調財利", "強調武力", "強調法治", "強調仁愛"],
+      answer: "強調仁愛",
+      near: ["仁愛", "愛人", "仁"],
+      hint: "為君為臣為民的思想基礎。",
+      explain: "心存仁愛，行為才高尚。"
+    },
+    {
+      diff: "easy",
+      q: "魚與熊掌不能兼得時，孟子教人？",
+      type: "mc",
+      choices: ["捨義取生", "兩者都不要", "先求財利", "捨生取義"],
+      answer: "捨生取義",
+      near: ["取義", "捨生取義"],
+      hint: "生命＝魚；義＝熊掌。",
+      explain: "義禮比生命更重要（守底線）。"
+    },
+    {
+      diff: "easy",
+      q: "以德服人，對方通常會？",
+      type: "mc",
+      choices: ["暫時屈服", "立刻造反", "心悅誠服", "完全不理"],
+      answer: "心悅誠服",
+      near: ["誠心信服", "真心服"],
+      hint: "對比以力服人。",
+      explain: "德服＝心服；力服＝被迫。"
+    }
+  ];
+
+  function bank() {
+    const q = window.MX5_QUESTIONS;
+    return Array.isArray(q) && q.length ? q : FALLBACK_QS;
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* 11 slides — Style C magazine alternating dark/light
+     Motions adapted from Opus 5.5 / Fable 5.2 open demos:
+     stagger rise (60ms), foil/sheen, stamp overshoot, tip spring, splash */
+  const SLIDES = [
+    {
+      tone: "dark",
+      html: `<div class="slide-inner hero">
+        <div class="stagger">
+          <p class="kicker">循道中學 · 中三 3G · 第5組</p>
+          <h1 class="foil-title">孟子：仁愛謙和</h1>
+          <p class="lead">仁愛謙和 · 三反其身 · 捨生取義 · 以德服人 · 天賦尊嚴</p>
+          <p class="click-hint">下一頁開始 · 全螢幕更穩</p>
+        </div>
+        <div class="hero-media anim-pop d2">
+          <img src="./assets/art/hero-cover.jpg" alt="孟子專題封面">
+          <div class="aura" aria-hidden="true"></div>
+          <div class="splash" data-splash aria-hidden="true"></div>
+        </div>
+      </div>`
+    },
+    {
+      tone: "light",
+      html: `<div class="slide-inner">
+        <p class="kicker">範圍地圖 · 撳卡睇例子</p>
+        <h2>第5組重點一覽</h2>
+        <div class="map-grid stagger">
+          <article class="map-card" data-tap>
+            <h3><span class="status-dot"></span>仁愛謙和</h3>
+            <p>仁愛、恭敬謙讓、和為貴</p>
+            <p class="eg">例子：share 筆記；排隊唔插隊；輸完都唔互怪</p>
+          </article>
+          <article class="map-card" data-tap>
+            <h3><span class="status-dot"></span>三反其身</h3>
+            <p>唔順利 → 先反省仁／智／敬</p>
+            <p class="eg">例子：朋友疏遠 → 先問自己做得夠唔夠</p>
+          </article>
+          <article class="map-card" data-tap>
+            <h3><span class="status-dot"></span>捨生取義</h3>
+            <p>魚＝舒服；熊掌＝義 → 取義</p>
+            <p class="eg">例子：唔抄功課；見欺負要出聲</p>
+          </article>
+          <article class="map-card" data-tap>
+            <h3><span class="status-dot"></span>德服 vs 力服</h3>
+            <p>心悅誠服 vs 暫時俯首</p>
+            <p class="eg">例子：公道帶頭 vs 罰分恐嚇</p>
+          </article>
+          <article class="map-card" data-tap>
+            <h3><span class="status-dot"></span>天賦尊嚴</h3>
+            <p>憐憫＋羞恥 → 仁義人格</p>
+            <p class="eg">例子：扶跌倒＝惻隱；厭抄襲＝羞惡</p>
+          </article>
+          <article class="map-card" data-tap>
+            <h3><span class="status-dot"></span>《孟子》</h3>
+            <p>七篇語錄；君子美德</p>
+            <p class="eg">例子：幫人進步；講到做到</p>
+          </article>
+        </div>
+        <p class="click-hint">撳每一格 → 出校園例子</p>
+      </div>`
+    },
+    {
+      tone: "dark",
+      html: `<div class="slide-inner">
+        <p class="kicker">開場互動 · 全班投票</p>
+        <h2>如果你是班長，你揀邊種？</h2>
+        <p class="lead">撳左邊或右邊作答。</p>
+        <div class="vs">
+          <button type="button" class="vs-card" data-vote="force">
+            <img class="prop" src="./assets/art/halberd.png" alt="武力">
+            <h3>以力服人</h3>
+            <p>靠武力／恐嚇強迫<br>→ <strong>暫時俯首</strong></p>
+          </button>
+          <div class="vs-mid">VS</div>
+          <button type="button" class="vs-card" data-vote="virtue">
+            <img class="prop" src="./assets/art/lamp.png" alt="德行">
+            <h3>以德服人</h3>
+            <p>公道／帶頭／聽意見<br>→ <strong>心悅誠服</strong></p>
+          </button>
+        </div>
+        <div class="quote" data-vote-msg>孟子：君子應該以德服人，不能由外力強迫。（撳卡先）</div>
+      </div>`
+    },
+    {
+      tone: "light",
+      html: `<div class="slide-inner">
+        <p class="kicker">仁愛謙和 · 三點精神</p>
+        <h2>義禮的主要精神</h2>
+        <div class="grid3 stagger">
+          <article class="scene" data-tap>
+            <span class="tag">一</span>
+            <h3>強調仁愛</h3>
+            <p>為君、為臣、為民都應遵守的思想基礎。</p>
+            <p class="secret">心存仁愛 → 行為高尚偉大。</p>
+          </article>
+          <article class="scene" data-tap>
+            <span class="tag">二</span>
+            <h3>恭敬與謙讓</h3>
+            <p>得信任、少恥辱與失誤；矛盾消解。</p>
+            <p class="secret">互相尊重謙讓 → 衝突可避免。</p>
+          </article>
+          <article class="scene" data-tap>
+            <span class="tag">三</span>
+            <h3>和為貴</h3>
+            <p>和平安定是多數人心願，前提是仁愛。</p>
+            <p class="secret">冇愛人的心 → 難有義禮行為 → 難達和平安定。</p>
+          </article>
+        </div>
+        <p class="note-warn">頁11第二點末有排版錯接句——教課時勿當正確論點；正確因果在第三點。</p>
+      </div>`
+    },
+    {
+      tone: "dark",
+      html: `<div class="slide-inner sanfan">
+        <button type="button" class="mirror-wrap" data-mirror aria-label="銅鏡：三反其身">
+          <img src="./assets/art/bronze-mirror.png" alt="青銅鏡">
+          <span class="sheen" aria-hidden="true"></span>
+        </button>
+        <div>
+          <p class="kicker">三反其身</p>
+          <h2>對自己的行為再三反省</h2>
+          <div class="reflect-card anim-fade d1"><b>愛人不親</b> → 反省「仁」</div>
+          <div class="reflect-card anim-fade d2"><b>治人不得</b> → 反省「智」</div>
+          <div class="reflect-card anim-fade d3"><b>禮人不答</b> → 反省「敬」</div>
+          <blockquote class="quote">只要自己的身心都端正了，天下的人自然會向你歸順。</blockquote>
+        </div>
+      </div>`
+    },
+    {
+      tone: "light",
+      html: `<div class="slide-inner">
+        <p class="kicker">生命與義禮 · 《告子上》</p>
+        <h2>捨魚取熊掌 · 捨生取義</h2>
+        <div class="scale-stage">
+          <div class="scale-item">
+            <img class="anim-float" src="./assets/art/fish.png" alt="魚">
+            <p>魚 · 生命</p>
+          </div>
+          <div>
+            <div class="scale-beam" aria-hidden="true"></div>
+            <div class="bars">
+              <div><small>生命</small><div class="bar-line"><i></i></div></div>
+              <div><small>義禮</small><div class="bar-line right"><i></i></div></div>
+            </div>
+          </div>
+          <div class="scale-item">
+            <img class="anim-float d2" src="./assets/art/bear-vessel.png" alt="熊掌">
+            <p>熊掌 · 義</p>
+          </div>
+        </div>
+        <blockquote class="quote">孟子曰：「魚，我所欲也；熊掌，亦我所欲也，二者不可得兼，<strong>捨</strong>魚而取熊掌者也。生，亦我所欲也；義，亦我所欲也。二者不可得兼，<strong>捨</strong>生而取義者也。」</blockquote>
+        <p class="click-hint">原文用「捨」，唔係「舍」。</p>
+      </div>`
+    },
+    {
+      tone: "dark",
+      html: `<div class="slide-inner">
+        <p class="kicker">以德服人</p>
+        <h2>主觀覺悟，不能外力強迫</h2>
+        <div class="vs">
+          <div class="vs-card">
+            <img class="prop" src="./assets/art/lamp.png" alt="德">
+            <h3>王者 · 德行</h3>
+            <p>→ 心悅誠服</p>
+          </div>
+          <div class="vs-mid">VS</div>
+          <div class="vs-card">
+            <img class="prop" src="./assets/art/halberd.png" alt="力">
+            <h3>霸者 · 武力</h3>
+            <p>→ 暫時俯首</p>
+          </div>
+        </div>
+        <p class="quote">君子應該以德服人。</p>
+      </div>`
+    },
+    {
+      tone: "light",
+      html: `<div class="slide-inner">
+        <p class="kicker">人格論 · 天賦尊嚴</p>
+        <h2>憐憫＋羞恥 → 尊嚴人格</h2>
+        <div class="flow stagger">
+          <span class="chip">憐憫之心</span><span class="arrow">→</span>
+          <span class="chip">羞恥之心</span><span class="arrow">→</span>
+          <span class="chip">仁義之心</span><span class="arrow">→</span>
+          <span class="chip">尊嚴人格</span>
+        </div>
+        <div class="virtue-grid stagger">
+          <span>成人之美與人為善</span>
+          <span>寬容見人長處</span>
+          <span>言行一致真誠</span>
+          <span>正直不投機</span>
+          <span>正確認識自己</span>
+          <span>面對讚賞誹謗清醒坦蕩</span>
+        </div>
+      </div>`
+    },
+    {
+      tone: "dark",
+      html: `<div class="slide-inner">
+        <p class="kicker">校園印章 · 撳卡蓋印</p>
+        <h2>君子美德落地</h2>
+        <div class="grid2">
+          <article class="scene stamp-card" data-stamp>
+            <h3>成人之美</h3>
+            <p>同學做得好，真心恭喜，唔搶功。</p>
+            <div class="stamp">美</div>
+          </article>
+          <article class="scene stamp-card" data-stamp>
+            <h3>言行一致</h3>
+            <p>講到做到，唔開空頭支票。</p>
+            <div class="stamp">誠</div>
+          </article>
+          <article class="scene stamp-card" data-stamp>
+            <h3>正直不投機</h3>
+            <p>唔靠 compactness 換分；守底線。</p>
+            <div class="stamp">正</div>
+          </article>
+          <article class="scene stamp-card" data-stamp>
+            <h3>清醒坦蕩</h3>
+            <p>讚賞誹謗都唔失方寸。</p>
+            <div class="stamp">坦</div>
+          </article>
+        </div>
+      </div>`
+    },
+    {
+      tone: "light",
+      html: `<div class="slide-inner">
+        <p class="kicker">《孟子》簡介</p>
+        <h2>語錄體 · 七篇</h2>
+        <div class="stat-row stagger">
+          <div class="stat"><b data-count="7">0</b><span>篇</span></div>
+          <div class="stat"><b data-count="261">0</b><span>章</span></div>
+          <div class="stat"><b data-count="34600">0</b><span>餘字</span></div>
+          <div class="stat"><b data-count="70">0</b><span>餘家注</span></div>
+        </div>
+        <div class="timeline stagger">
+          <article><h3>作者</h3><p>作者三說；篇首取二三字為篇名；每篇分上下。</p></article>
+          <article><h3>漢唐</h3><p>西漢文帝設傳記博士（後取消）；唐代韓愈推崇。</p></article>
+          <article><h3>清代前</h3><p>注家七十餘家，影響深遠。</p></article>
+        </div>
+        <p class="note-warn">範圍鎖定頁11–12、14；唔寫后羿殘句；唔寫第4／第6組。</p>
+      </div>`
+    },
+    {
+      tone: "dark",
+      html: `<div class="slide-inner stagger">
+        <p class="kicker">收束</p>
+        <h1>仁愛謙和 · 天賦尊嚴</h1>
+        <p class="lead">今日記住：仁愛 → 謙讓 → 和；反省自己；捨生取義守底線；以德服人；憐憫與羞恥立人格。</p>
+        <p class="quote">下一站：轉盤問答 → 抽座號，題目喺下面原位展開。</p>
+        <p class="click-hint">撳「轉盤問答」或再撳下一頁</p>
+      </div>`
+    }
+  ];
+
+  let idx = 0;
+  let mode = "deck";
+  let numbers = Array.from({ length: 30 }, (_, i) => i + 1);
+  let rotation = 0;
+  let spinning = false;
+  let picked = null;
+  let score = 0;
+  let played = 0;
+  let current = null;
+  let pickedChoice = null;
+  let qOrder = [];
+  let qPos = -1;
+
+  const COLORS = [
+    "#1f6b55", "#2f8f72", "#c45a3b", "#8a5a2b", "#3d6b8a",
+    "#5a7a3d", "#8a3d5a", "#4a5a6a", "#6b4a1f", "#2a5a4a"
+  ];
+
+  const deckEl = $("deck");
+  const gameEl = $("game");
+  const deckNav = $("deckNav");
+  const canvas = $("wheel");
+  const ctx = canvas.getContext("2d");
+  let offscreen = null;
+
+  function show(el) {
+    if (el) el.classList.remove("is-hide");
+  }
+  function hide(el) {
+    if (el) el.classList.add("is-hide");
+  }
+
+  function replayStagger(root) {
+    if (reduced || !root) return;
+    root.querySelectorAll(".stagger").forEach((box) => {
+      box.classList.remove("stagger");
+      void box.offsetWidth;
+      box.classList.add("stagger");
+    });
+  }
+
+  function runCountUp(root) {
+    if (!root) return;
+    root.querySelectorAll("[data-count]").forEach((el) => {
+      const target = Number(el.getAttribute("data-count")) || 0;
+      if (reduced) {
+        el.textContent = String(target);
+        return;
+      }
+      const t0 = performance.now();
+      const dur = 900;
+      function frame(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = String(Math.round(target * eased));
+        if (p < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  function wireSlide(slideEl) {
+    slideEl.querySelectorAll("[data-tap]").forEach((card) => {
+      card.addEventListener("click", () => card.classList.toggle("open"));
+    });
+    slideEl.querySelectorAll("[data-stamp]").forEach((card) => {
+      card.addEventListener("click", () => {
+        card.classList.remove("open");
+        void card.offsetWidth;
+        card.classList.add("open");
+      });
+    });
+    slideEl.querySelectorAll("[data-vote]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        slideEl.querySelectorAll("[data-vote]").forEach((b) => b.classList.remove("picked"));
+        btn.classList.add("picked");
+        const msg = slideEl.querySelector("[data-vote-msg]");
+        if (!msg) return;
+        if (btn.getAttribute("data-vote") === "virtue") {
+          msg.textContent = "揀得啱方向：以德服人 → 心悅誠服。君子應該以德服人。";
+        } else {
+          msg.textContent = "力服只得暫時俯首。孟子強調主觀覺悟，不能由外力強迫。";
+        }
+      });
+    });
+    const splash = slideEl.querySelector("[data-splash]");
+    if (splash && !reduced) {
+      splash.classList.remove("animate");
+      void splash.offsetWidth;
+      splash.classList.add("animate");
+    }
+    const mirror = slideEl.querySelector("[data-mirror]");
+    if (mirror) {
+      mirror.addEventListener("click", () => {
+        const sheen = mirror.querySelector(".sheen");
+        if (!sheen || reduced) return;
+        sheen.style.animation = "none";
+        void sheen.offsetWidth;
+        sheen.style.animation = "";
+      });
+    }
+  }
+
+  function renderSlides() {
+    deckEl.innerHTML = "";
+    SLIDES.forEach((s, i) => {
+      const el = document.createElement("section");
+      el.className = "slide tone-" + s.tone + (i === 0 ? " on" : "");
+      el.innerHTML = s.html;
+      wireSlide(el);
+      deckEl.appendChild(el);
+    });
+    updateDeckUI();
+  }
+
+  function updateDeckUI() {
+    const slides = deckEl.querySelectorAll(".slide");
+    slides.forEach((el, i) => {
+      const on = i === idx;
+      el.classList.toggle("on", on);
+      if (on) {
+        replayStagger(el);
+        if (el.querySelector("[data-count]")) runCountUp(el);
+      }
+    });
+    $("pageLabel").textContent = idx + 1 + " / " + SLIDES.length;
+    $("progressBar").style.width = ((idx + 1) / SLIDES.length) * 100 + "%";
+  }
+
+  function setMode(next) {
+    mode = next;
+    $("modeDeck").classList.toggle("on", mode === "deck");
+    $("modeGame").classList.toggle("on", mode === "game");
+    if (mode === "deck") {
+      show(deckEl);
+      hide(gameEl);
+      deckNav.classList.remove("is-hide");
+    } else {
+      hide(deckEl);
+      show(gameEl);
+      deckNav.classList.remove("is-hide");
+      $("progressBar").style.width = "100%";
+      drawWheel();
+    }
+  }
+
+  $("modeDeck").onclick = () => setMode("deck");
+  $("modeGame").onclick = () => setMode("game");
+  $("prevBtn").onclick = () => {
+    if (mode === "game") {
+      setMode("deck");
+      return;
+    }
+    idx = Math.max(0, idx - 1);
+    updateDeckUI();
+  };
+  $("nextBtn").onclick = () => {
+    if (mode === "game") return;
+    if (idx < SLIDES.length - 1) {
+      idx += 1;
+      updateDeckUI();
+    } else setMode("game");
+  };
+  $("toGameBtn").onclick = () => setMode("game");
+
+  function randInt(max) {
+    if (max <= 0) return 0;
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    return buf[0] % max;
+  }
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = randInt(i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function normAngle(a) {
+    const t = Math.PI * 2;
+    a %= t;
+    return a < 0 ? a + t : a;
+  }
+  function rotationForIndex(i, n) {
+    const arc = (Math.PI * 2) / n;
+    return normAngle(-(i * arc + arc * 0.5));
+  }
+  function indexAtPointer(rot, n) {
+    const arc = (Math.PI * 2) / n;
+    return Math.floor(normAngle(-rot) / arc) % n;
+  }
+
+  /* Offscreen bitmap wheel (Opus/Fable canvas discipline: draw as f(angle)) */
+  function bakeWheel() {
+    const n = numbers.length;
+    offscreen = document.createElement("canvas");
+    offscreen.width = canvas.width;
+    offscreen.height = canvas.height;
+    const octx = offscreen.getContext("2d");
+    const cx = offscreen.width / 2;
+    const cy = offscreen.height / 2;
+    const r = cx - 8;
+    const arc = (Math.PI * 2) / n;
+    octx.clearRect(0, 0, offscreen.width, offscreen.height);
+    for (let i = 0; i < n; i++) {
+      const start = i * arc - Math.PI / 2;
+      const end = start + arc;
+      octx.beginPath();
+      octx.moveTo(cx, cy);
+      octx.arc(cx, cy, r, start, end);
+      octx.closePath();
+      octx.fillStyle = COLORS[i % COLORS.length];
+      octx.fill();
+      octx.strokeStyle = "rgba(0,0,0,.25)";
+      octx.stroke();
+      octx.save();
+      octx.translate(cx, cy);
+      octx.rotate(start + arc / 2);
+      octx.textAlign = "right";
+      octx.fillStyle = "#fff";
+      octx.font = "700 22px sans-serif";
+      octx.fillText(String(numbers[i]), r - 18, 7);
+      octx.restore();
+    }
+  }
+
+  function drawWheel() {
+    if (!offscreen) bakeWheel();
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rotation);
+    ctx.drawImage(offscreen, -cx, -cy);
+    ctx.restore();
+  }
+
+  let audioCtx = null;
+  function tickSound() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.frequency.value = 700 + randInt(200);
+      g.gain.value = 0.035;
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start();
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+      o.stop(audioCtx.currentTime + 0.06);
+    } catch (_) {}
+  }
+
+  function pickQuestion() {
+    const b = bank();
+    if (!qOrder.length || qPos >= qOrder.length - 1) {
+      const weighted = [];
+      b.forEach((q) => {
+        const w = q.diff === "easy" ? 3 : q.diff === "medium" ? 2 : 1;
+        for (let i = 0; i < w; i++) weighted.push(q);
+      });
+      qOrder = shuffle(weighted.length ? weighted : FALLBACK_QS);
+      qPos = 0;
+    } else qPos += 1;
+    current = qOrder[qPos] || FALLBACK_QS[0];
+  }
+
+  function renderInlineQuestion() {
+    pickQuestion();
+    if (!current) current = FALLBACK_QS[0];
+    played += 1;
+    $("playedPill").textContent = String(played);
+    pickedChoice = null;
+
+    const box = $("qInline");
+    box.classList.remove("is-empty");
+    const d = current.diff || "easy";
+    const diffLabel = d === "easy" ? "易" : d === "medium" ? "中" : "難";
+
+    let choicesHtml = "";
+    if (current.type === "mc" && Array.isArray(current.choices)) {
+      const letters = ["A", "B", "C", "D"];
+      const opts = shuffle(current.choices);
+      choicesHtml =
+        '<div class="choices" id="qChoices">' +
+        opts
+          .map(
+            (c, i) =>
+              '<button type="button" data-value="' +
+              c.replace(/"/g, "&quot;") +
+              '"><b>' +
+              letters[i] +
+              ".</b> " +
+              c +
+              "</button>"
+          )
+          .join("") +
+        "</div>";
+    } else {
+      choicesHtml =
+        '<p style="opacity:.85;line-height:1.5;margin:10px 0">開放題：請座號 ' +
+        picked +
+        " 用自己的話答。答完撳「睇答案」。</p>";
+    }
+
+    box.innerHTML =
+      '<span class="pill">座號 ' +
+      picked +
+      "</span><span class=\"pill\">" +
+      diffLabel +
+      "</span>" +
+      "<h3>" +
+      current.q +
+      "</h3>" +
+      choicesHtml +
+      '<div class="wheel-actions">' +
+      '<button type="button" class="btn accent" id="showAnsBtn">睇答案</button>' +
+      '<button type="button" class="btn ghost" id="hintBtn">提示</button>' +
+      "</div>" +
+      '<div class="hint-box is-hide" id="hintBox"></div>' +
+      '<div class="answer-box is-hide" id="ansBox"></div>';
+
+    const choices = box.querySelector("#qChoices");
+    if (choices) {
+      choices.querySelectorAll("button").forEach((btn) => {
+        btn.onclick = () => {
+          choices.querySelectorAll("button").forEach((x) => x.classList.remove("ok", "bad"));
+          btn.classList.add("ok");
+          pickedChoice = btn.dataset.value;
+        };
+      });
+    }
+
+    $("hintBtn").onclick = () => {
+      const hb = $("hintBox");
+      hb.classList.remove("is-hide");
+      hb.textContent = "提示：" + (current.hint || "想想筆記重點。");
+    };
+
+    $("showAnsBtn").onclick = () => {
+      if (current.type === "mc" && pickedChoice != null && choices) {
+        choices.querySelectorAll("button").forEach((btn) => {
+          const v = btn.dataset.value;
+          if (v === current.answer) btn.classList.add("ok");
+          else if (v === pickedChoice) btn.classList.add("bad");
+        });
+        if (pickedChoice === current.answer) {
+          score += 1;
+          $("scorePill").textContent = String(score);
+        }
+      }
+      const ab = $("ansBox");
+      ab.classList.remove("is-hide");
+      ab.innerHTML =
+        "<h4>參考答案</h4><p>" +
+        (current.answer || "") +
+        "</p><p><small>近可接受：" +
+        (current.near || []).join("／") +
+        "</small></p><p>" +
+        (current.explain || "") +
+        "</p>";
+    };
+  }
+
+  function spin() {
+    if (spinning || numbers.length < 2) return;
+    spinning = true;
+    $("spinBtn").disabled = true;
+    const n = numbers.length;
+    let intendedWin = randInt(n);
+    const finalRot = rotationForIndex(intendedWin, n);
+    const start = rotation;
+    let delta = normAngle(finalRot - normAngle(start));
+    if (delta < 0.0001) delta = Math.PI * 2;
+    const extra = (5 + Math.random() * 3) * Math.PI * 2;
+    const target = extra + delta;
+    const dur = 4200;
+    const t0 = performance.now();
+    let lastSeg = -1;
+    const ease = (t) => 1 - Math.pow(1 - t, 4);
+
+    function frame(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      rotation = start + target * ease(p);
+      drawWheel();
+      const seg = indexAtPointer(rotation, n);
+      if (seg !== lastSeg) {
+        tickSound();
+        lastSeg = seg;
+      }
+      if (p < 1) requestAnimationFrame(frame);
+      else {
+        spinning = false;
+        rotation = finalRot;
+        drawWheel();
+        const landed = indexAtPointer(rotation, n);
+        picked = numbers[landed];
+        $("pickedNum").textContent = String(picked);
+        $("spinBtn").disabled = false;
+        renderInlineQuestion();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  $("spinBtn").onclick = spin;
+  $("hub").onclick = spin;
+  $("reshuffleBtn").onclick = () => {
+    numbers = Array.from({ length: 30 }, (_, i) => i + 1);
+    picked = null;
+    $("pickedNum").textContent = "?";
+    bakeWheel();
+    drawWheel();
+  };
+
+  /* Foil title CSS hook (Opus Aurelian foil pattern) */
+  const style = document.createElement("style");
+  style.textContent =
+    ".foil-title{background:linear-gradient(100deg,#8c6d1c 0%,#d4af37 22%,#f5e3a1 38%,#fffaf0 46%,#f5e3a1 54%,#d4af37 70%,#8c6d1c 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:foilSweep 7s 1.2s cubic-bezier(.62,.04,.26,1) infinite}" +
+    "@keyframes foilSweep{0%,58%{background-position:100% 0}100%{background-position:-60% 0}}" +
+    "@media (prefers-reduced-motion:reduce){.foil-title{animation:none;color:var(--gold2);background:none;-webkit-background-clip:unset;background-clip:unset}}";
+  document.head.appendChild(style);
+
+  window.addEventListener("keydown", (e) => {
+    if (mode === "deck") {
+      if (e.key === "ArrowRight" || e.key === " ") {
+        e.preventDefault();
+        $("nextBtn").click();
+      }
+      if (e.key === "ArrowLeft") $("prevBtn").click();
+      return;
+    }
+    if (e.code === "Space" && !spinning) {
+      e.preventDefault();
+      spin();
+    }
+  });
+
+  try {
+    renderSlides();
+    bakeWheel();
+    drawWheel();
+    setMode("deck");
+  } catch (err) {
+    console.error("[1uy9pd]", err);
+  }
+})();
