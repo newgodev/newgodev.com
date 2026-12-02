@@ -7,12 +7,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0e1512">
 <link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/icon-192.png">
 <link rel="apple-touch-icon" href="./assets/icon-192.png">
 <title>3G 第5組｜孟子：仁愛謙和與天賦尊嚴</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=20261202e">
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
 <header class="topbar">
@@ -28,7 +26,6 @@
     <button type="button" class="mode" id="modeGame">轉盤問答</button>
   </nav>
   <button type="button" class="mode gold" data-fs-btn>全螢幕</button>
-  <div class="progress"><i id="progressBar"></i></div>
 </header>
 
 <main id="deck" class="stage" aria-live="polite"></main>
@@ -44,14 +41,14 @@
       </button>
     </div>
     <div class="wheel-side">
-      <p class="wheel-lead">撳轉盤或空白鍵抽 1–30。題目在下方原位展開，冇彈窗遮住。</p>
+      <p class="wheel-lead">撳轉盤或空白鍵抽 1–30。題目在轉盤旁邊展開，沒有彈窗。</p>
       <div class="wheel-actions">
         <button type="button" class="btn primary big" id="spinBtn">轉盤抽人</button>
         <button type="button" class="btn ghost" id="reshuffleBtn">重設 1–30</button>
       </div>
-      <p class="scoreline">累積分 <b id="scorePill">0</b> · 已玩 <b id="playedPill">0</b> 題</p>
+      <p class="scoreline">得分 <b id="scorePill">0</b> · 已問 <b id="playedPill">0</b> · 尚餘 <b id="leftPill">30</b></p>
       <div id="qInline" class="q-inline is-empty">
-        <p class="q-placeholder">抽中座號後，題目會喺呢度出現。</p>
+        <p class="q-placeholder">抽中座號後，題目會在轉盤旁邊出現。</p>
       </div>
     </div>
   </div>
@@ -75,9 +72,9 @@
   </div>
 </div>
 
-<script src="./questions.js?v=20261202e"></script>
-<script src="./fs.js?v=20261202e"></script>
-<script src="./app.js?v=20261202e"></script>
+<script src="./questions.js"></script>
+<script src="./fs.js"></script>
+<script src="./app.js"></script>
 <script>if (window.MX5FS) MX5FS.wire();</script>
 </body>
 </html>

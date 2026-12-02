@@ -98,7 +98,7 @@
           </button>
           <div class="vs-mid">VS</div>
           <button type="button" class="vs-card" data-vote="virtue">
-            <img class="prop" src="./assets/art/lamp.png" alt="德行">
+            <img class="prop lamp" src="./assets/art/lamp.png" alt="德行">
             <h3>以德服人</h3>
             <p>公道／帶頭／聽意見<br>→ <strong>心悅誠服</strong></p>
           </button>
@@ -113,11 +113,11 @@
         <p class="kicker">仁愛謙和 · 三點精神</p>
         <h2>義禮的主要精神</h2>
         <div class="grid3 slap-bank">
-          <article class="scene" data-tap style="--i:0;--r:-6"><span class="tag">一</span><h3>強調仁愛</h3><p>為君、為臣、為民都應遵守的思想基礎。</p><p class="secret">心存仁愛 → 行為高尚偉大。</p></article>
-          <article class="scene" data-tap style="--i:1;--r:4"><span class="tag">二</span><h3>恭敬與謙讓</h3><p>得信任、少恥辱與失誤；矛盾消解。</p><p class="secret">互相尊重謙讓 → 衝突可避免。</p></article>
-          <article class="scene" data-tap style="--i:2;--r:-3"><span class="tag">三</span><h3>和為貴</h3><p>和平安定是多數人心願，前提是仁愛。</p><p class="secret">冇愛人的心 → 難有義禮行為 → 難達和平安定。</p></article>
+          <article class="scene" data-tap style="--i:0;--r:-6"><span class="tag">一</span><h3>仁愛</h3><p>為君、為臣、為民都應遵守。心存仁愛，行為高尚而且偉大，不管在甚麼環境。</p><p class="secret">例子：把筆記分給未抄到的同學。</p></article>
+          <article class="scene" data-tap style="--i:1;--r:4"><span class="tag">二</span><h3>恭敬與謙讓</h3><p>恭敬待人對事 → 得到信任，不招恥辱和失誤。互相尊重、謙讓 → 矛盾消解、衝突可避免。</p><p class="secret">例子：排隊不插隊；輸了也不互相怪責。</p></article>
+          <article class="scene" data-tap style="--i:2;--r:-3"><span class="tag">三</span><h3>和為貴</h3><p>和平安定是心願，前提是仁愛之心。沒有愛人的心，就不會有符合義禮的行為，社會也就難以達至和平安定。</p><p class="secret">例子：先有愛人的心，才有義禮的行為。</p></article>
         </div>
-        <p class="note-warn">頁11第二點末有排版錯接句——教課時勿當正確論點；正確因果在第三點。</p>
+        <p class="note-warn">教課注意：頁11第二點末尾有排版錯接，不要當成正確論點。正確因果在第三點。</p>
       </div>`
     },
     {
@@ -161,20 +161,33 @@
     },
     {
       tone: "dark",
+      motion: "volcan-stamp",
+      html: `<div class="slide-inner" data-enter="stamp">
+        <p class="kicker">捨生取義 · 校園印章</p>
+        <h2>義比只顧舒服更前</h2>
+        <p class="lead">課堂補充：這是價值次序，不是魯莽送死。撳卡蓋印。</p>
+        <div class="grid2 slap-bank">
+          <article class="scene stamp-card" data-stamp style="--i:0;--r:-6"><h3>考試 · 傳答案</h3><p>同學叫你傳答案。捨的是怕得罪人，取的是誠信。拒絕，改為一起溫習。</p><div class="stamp">義</div></article>
+          <article class="scene stamp-card" data-stamp style="--i:1;--r:5"><h3>操場 · 欺負</h3><p>看見有人被欺負，不要裝看不見。告訴老師，或站在被欺負的人旁邊。</p><div class="stamp">義</div></article>
+        </div>
+      </div>`
+    },
+    {
+      tone: "light",
       motion: "tilt-spring",
       html: `<div class="slide-inner" data-enter="tilt">
         <p class="kicker">以德服人</p>
         <h2>主觀覺悟，不能外力強迫</h2>
         <div class="vs tilt-bank">
-          <div class="vs-card"><img class="prop" src="./assets/art/lamp.png" alt="德"><h3>王者 · 德行</h3><p>→ 心悅誠服</p></div>
+          <div class="vs-card"><img class="prop lamp" src="./assets/art/lamp.png" alt="燈，代表德行"><h3>王者 · 德行</h3><p>→ 心悅誠服</p></div>
           <div class="vs-mid">VS</div>
-          <div class="vs-card"><img class="prop" src="./assets/art/halberd.png" alt="力"><h3>霸者 · 武力</h3><p>→ 暫時俯首</p></div>
+          <div class="vs-card"><img class="prop" src="./assets/art/halberd.png" alt="戟，代表武力"><h3>霸者 · 武力</h3><p>→ 暫時俯首</p></div>
         </div>
         <p class="quote">君子應該以德服人。</p>
       </div>`
     },
     {
-      tone: "light",
+      tone: "dark",
       motion: "chip-slap+stagger",
       html: `<div class="slide-inner" data-enter="chips">
         <p class="kicker">人格論 · 天賦尊嚴</p>
@@ -186,26 +199,12 @@
           <span class="chip" style="--r:5">尊嚴人格</span>
         </div>
         <div class="virtue-grid slap-bank">
-          <span style="--i:0;--r:-3">成人之美與人為善</span>
-          <span style="--i:1;--r:4">寬容見人長處</span>
-          <span style="--i:2;--r:-5">言行一致真誠</span>
-          <span style="--i:3;--r:2">正直不投機</span>
+          <span style="--i:0;--r:-3">成人之美，與人為善</span>
+          <span style="--i:1;--r:4">寬容，見人長處</span>
+          <span style="--i:2;--r:-5">言行一致，真誠</span>
+          <span style="--i:3;--r:2">正直，不投機</span>
           <span style="--i:4;--r:-2">正確認識自己</span>
-          <span style="--i:5;--r:3">面對讚賞誹謗清醒坦蕩</span>
-        </div>
-      </div>`
-    },
-    {
-      tone: "dark",
-      motion: "volcan-stamp",
-      html: `<div class="slide-inner" data-enter="stamp">
-        <p class="kicker">校園印章 · 撳卡蓋印</p>
-        <h2>君子美德落地</h2>
-        <div class="grid2 slap-bank">
-          <article class="scene stamp-card" data-stamp style="--i:0;--r:-6"><h3>成人之美</h3><p>同學做得好，真心恭喜，唔搶功。</p><div class="stamp">美</div></article>
-          <article class="scene stamp-card" data-stamp style="--i:1;--r:5"><h3>言行一致</h3><p>講到做到，唔開空頭支票。</p><div class="stamp">誠</div></article>
-          <article class="scene stamp-card" data-stamp style="--i:2;--r:-4"><h3>正直不投機</h3><p>唔靠走捷徑換分；守底線。</p><div class="stamp">正</div></article>
-          <article class="scene stamp-card" data-stamp style="--i:3;--r:3"><h3>清醒坦蕩</h3><p>讚賞誹謗都唔失方寸。</p><div class="stamp">坦</div></article>
+          <span style="--i:5;--r:3">面對讚賞或誹謗，清醒坦蕩</span>
         </div>
       </div>`
     },
@@ -223,10 +222,10 @@
         </div>
         <div class="timeline stagger">
           <article><h3>說一 · 自著</h3><p>孟子自己撰寫。</p></article>
-          <article><h3>說二 · 弟子所記</h3><p>萬章、公孫丑等追記。</p></article>
+          <article><h3>說二 · 弟子記述</h3><p>萬章、公孫丑等所記。韓愈主此說。</p></article>
           <article><h3>說三 · 合著</h3><p>孟子與其弟子一起寫成。</p></article>
         </div>
-        <p class="quote">語錄體。篇名取篇首二三字，每篇分上下。漢文帝曾立為傳記博士，其後取消。韓愈推崇孟子。歷代注家七十餘家。</p>
+        <p class="quote">語錄體。七篇：梁惠王、公孫丑、滕文公、離婁、萬章、告子、盡心。篇名取篇首二三字，各分上下。261章，約34600餘字。漢文帝曾立傳記博士，其後取消。韓愈於唐代推崇孟子。注家七十餘家。</p>
       </div>`
     },
     {
@@ -236,7 +235,7 @@
         <p class="kicker">收束</p>
         <h1 class="foil-title">仁愛謙和 · 天賦尊嚴</h1>
         <p class="lead">今日記住：仁愛 → 謙讓 → 和；反省自己；捨生取義守底線；以德服人；憐憫與羞恥立人格。</p>
-        <p class="quote">下一站：轉盤問答 → 抽座號，題目喺下面原位展開。</p>
+        <p class="quote">下一站：轉盤問答。抽座號後，題目在轉盤旁邊展開，沒有彈窗。</p>
         <p class="click-hint">撳「轉盤問答」或再撳下一頁</p>
       </div>`
     }
@@ -245,6 +244,9 @@
   let idx = 0;
   let mode = "deck";
   let numbers = Array.from({ length: 30 }, (_, i) => i + 1);
+  let used = new Set();
+  let qLock = false;
+  let scored = false;
   let rotation = 0;
   let spinning = false;
   let picked = null;
@@ -418,13 +420,15 @@
       else el.classList.remove("enter-on");
     });
     $("pageLabel").textContent = idx + 1 + " / " + SLIDES.length;
-    $("progressBar").style.width = ((idx + 1) / SLIDES.length) * 100 + "%";
+    const bar = $("progressBar");
+    if (bar) bar.style.width = ((idx + 1) / SLIDES.length) * 100 + "%";
   }
 
   function setMode(next) {
     mode = next;
     $("modeDeck").classList.toggle("on", mode === "deck");
     $("modeGame").classList.toggle("on", mode === "game");
+    const bar = $("progressBar");
     if (mode === "deck") {
       show(deckEl);
       hide(gameEl);
@@ -434,11 +438,13 @@
     } else {
       hide(deckEl);
       show(gameEl);
-      if (deckNav) deckNav.classList.add("is-hide");
-      $("progressBar").style.width = "100%";
+      if (deckNav) deckNav.classList.remove("is-hide");
+      if (bar) bar.style.width = "100%";
+      $("pageLabel").textContent = "轉盤";
       gameEl.classList.remove("game-enter");
       void gameEl.offsetWidth;
       if (!reduced) gameEl.classList.add("game-enter");
+      bakeWheel();
       drawWheel();
     }
   }
@@ -510,17 +516,20 @@
       octx.moveTo(cx, cy);
       octx.arc(cx, cy, r, start, end);
       octx.closePath();
-      octx.fillStyle = COLORS[i % COLORS.length];
+      const taken = used.has(numbers[i]);
+      const mid = start + arc / 2;
+      octx.fillStyle = taken ? "#4a524e" : COLORS[i % COLORS.length];
       octx.fill();
       octx.strokeStyle = "rgba(0,0,0,.25)";
       octx.stroke();
       octx.save();
       octx.translate(cx, cy);
-      octx.rotate(start + arc / 2);
-      octx.textAlign = "right";
-      octx.fillStyle = "#fff";
+      octx.rotate(mid + Math.PI / 2);
+      octx.textAlign = "center";
+      octx.textBaseline = "middle";
+      octx.fillStyle = taken ? "#b7b2a8" : "#fff";
       octx.font = "700 22px sans-serif";
-      octx.fillText(String(numbers[i]), r - 18, 7);
+      octx.fillText(String(numbers[i]), 0, -(r - 32));
       octx.restore();
     }
   }
@@ -553,136 +562,181 @@
     } catch (_) {}
   }
 
-  function pickQuestion() {
+  function aliveIndexes() {
+    const out = [];
+    for (let i = 0; i < numbers.length; i++) {
+      if (!used.has(numbers[i])) out.push(i);
+    }
+    return out;
+  }
+
+  function updateLeft() {
+    const el = $("leftPill");
+    if (el) el.textContent = String(aliveIndexes().length);
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (ch) => (
+      { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
+    ));
+  }
+
+  function oralHit(q, text) {
+    const groups = Array.isArray(q.groups) ? q.groups : [];
+    const need = q.need || 1;
+    const t = String(text || "").replace(/\s+/g, "");
+    if (!groups.length) {
+      return (q.near || []).some((w) => t.includes(String(w).replace(/\s+/g, "")));
+    }
+    let n = 0;
+    groups.forEach((g) => {
+      if (g.some((w) => t.includes(String(w).replace(/\s+/g, "")))) n += 1;
+    });
+    return n >= need;
+  }
+
+  function pullQuestion() {
     const b = bank();
     if (!qOrder.length || qPos >= qOrder.length - 1) {
-      const weighted = [];
-      b.forEach((q) => {
-        const w = q.diff === "easy" ? 3 : q.diff === "medium" ? 2 : 1;
-        for (let i = 0; i < w; i++) weighted.push(q);
-      });
-      qOrder = shuffle(weighted.length ? weighted : FALLBACK_QS);
+      const next = shuffle(b);
+      if (current && next.length > 1 && next[0] === current) next.push(next.shift());
+      qOrder = next;
       qPos = 0;
-    } else qPos += 1;
-    current = qOrder[qPos] || FALLBACK_QS[0];
+    } else {
+      qPos += 1;
+    }
+    current = qOrder[qPos] || b[0];
   }
 
   function renderInlineQuestion() {
-    pickQuestion();
-    if (!current) current = FALLBACK_QS[0];
+    pullQuestion();
     played += 1;
     $("playedPill").textContent = String(played);
     pickedChoice = null;
+    scored = false;
+    qLock = true;
+    $("spinBtn").disabled = true;
 
     const box = $("qInline");
     box.classList.remove("is-empty");
     const d = current.diff || "easy";
     const diffLabel = d === "easy" ? "易" : d === "medium" ? "中" : "難";
+    const isMc = current.type === "mc" && Array.isArray(current.choices);
+    const letters = ["A", "B", "C", "D", "E", "F"];
 
-    let choicesHtml = "";
-    if (current.type === "mc" && Array.isArray(current.choices)) {
-      const letters = ["A", "B", "C", "D"];
+    let body = "";
+    if (isMc) {
       const opts = shuffle(current.choices);
-      choicesHtml =
-        '<div class="choices" id="qChoices">' +
-        opts
-          .map(
-            (c, i) =>
-              '<button type="button" data-value="' +
-              c.replace(/"/g, "&quot;") +
-              '"><b>' +
-              letters[i] +
-              ".</b> " +
-              c +
-              "</button>"
-          )
-          .join("") +
-        "</div>";
+      body = '<div class="choices" id="qChoices">' + opts.map((c, i) => (
+        '<button type="button" data-value="' + esc(c) + '"><b>' + letters[i] + ".</b> " + esc(c) + "</button>"
+      )).join("") + "</div>";
     } else {
-      choicesHtml =
-        '<p style="opacity:.85;line-height:1.5;margin:10px 0">開放題：請座號 ' +
-        picked +
-        " 用自己的話答。答完撳「睇答案」。</p>";
+      body = '<div class="oral-box"><label for="oralInput">可打關鍵句，或直接口述</label>' +
+        '<textarea id="oralInput" spellcheck="false" placeholder="打到要點即可"></textarea>' +
+        '<button type="button" class="btn" id="checkOral">對一對</button>' +
+        '<p id="oralNote" class="oral-note" hidden></p></div>';
     }
 
     box.innerHTML =
-      '<span class="pill">座號 ' +
-      picked +
-      "</span><span class=\"pill\">" +
-      diffLabel +
-      "</span>" +
-      "<h3>" +
-      current.q +
-      "</h3>" +
-      choicesHtml +
+      '<span class="pill">座號 ' + esc(picked) + "</span>" +
+      '<span class="pill">' + diffLabel + "</span>" +
+      "<h3>" + esc(current.q) + "</h3>" +
+      body +
       '<div class="wheel-actions">' +
-      '<button type="button" class="btn accent" id="showAnsBtn">睇答案</button>' +
-      '<button type="button" class="btn ghost" id="hintBtn">提示</button>' +
-      "</div>" +
+      (isMc ? '<button type="button" class="btn accent" id="showAnsBtn">睇答案</button>' : "") +
+      '<button type="button" class="btn ghost" id="hintBtn">提示</button></div>' +
       '<div class="hint-box is-hide" id="hintBox"></div>' +
-      '<div class="answer-box is-hide" id="ansBox"></div>';
+      '<div class="answer-box is-hide" id="ansBox"></div>' +
+      '<div class="mark-row">' +
+      '<button type="button" class="btn primary" id="markYes">口述答中／近似</button>' +
+      '<button type="button" class="btn ghost" id="markNo">未答中</button>' +
+      '<button type="button" class="btn" id="doneQ">完成，繼續抽</button></div>';
+
+    function showAnswer() {
+      const ab = $("ansBox");
+      ab.classList.remove("is-hide");
+      ab.innerHTML = "<h4>參考答案</h4><p>" + esc(current.answer || "") + "</p><p><small>近似也算：" +
+        (current.near || []).map(esc).join("／") + "</small></p><p>" + esc(current.explain || "") + "</p>";
+    }
+
+    function award(ok) {
+      if (scored) return;
+      scored = true;
+      if (ok) {
+        score += 1;
+        $("scorePill").textContent = String(score);
+      }
+      showAnswer();
+      const choices = box.querySelector("#qChoices");
+      if (!choices) return;
+      choices.querySelectorAll("button").forEach((btn) => {
+        if (btn.dataset.value === current.answer) btn.classList.add("ok");
+        else if (pickedChoice && btn.dataset.value === pickedChoice) btn.classList.add("bad");
+        btn.disabled = true;
+      });
+    }
 
     const choices = box.querySelector("#qChoices");
     if (choices) {
       choices.querySelectorAll("button").forEach((btn) => {
         btn.onclick = () => {
-          // Select only — do NOT grade until「睇答案」
-          choices.querySelectorAll("button").forEach((x) =>
-            x.classList.remove("on", "ok", "bad")
-          );
+          if (scored) return;
+          choices.querySelectorAll("button").forEach((x) => x.classList.remove("on"));
           btn.classList.add("on");
           pickedChoice = btn.dataset.value;
         };
       });
     }
-
     $("hintBtn").onclick = () => {
       const hb = $("hintBox");
       hb.classList.remove("is-hide");
       hb.textContent = "提示：" + (current.hint || "想想筆記重點。");
     };
-
-    $("showAnsBtn").onclick = () => {
-      if (current.type === "mc" && pickedChoice != null && choices) {
-        choices.querySelectorAll("button").forEach((btn) => {
-          const v = btn.dataset.value;
-          if (v === current.answer) btn.classList.add("ok");
-          else if (v === pickedChoice) btn.classList.add("bad");
-        });
-        if (pickedChoice === current.answer) {
-          score += 1;
-          $("scorePill").textContent = String(score);
+    const showBtn = $("showAnsBtn");
+    if (showBtn) showBtn.onclick = () => award(pickedChoice != null && pickedChoice === current.answer);
+    const checkOral = $("checkOral");
+    if (checkOral) {
+      checkOral.onclick = () => {
+        const text = ($("oralInput") && $("oralInput").value) || "";
+        const ok = oralHit(current, text);
+        const note = $("oralNote");
+        if (note) {
+          note.hidden = false;
+          note.textContent = ok
+            ? "打中的要點夠數，先計一分。口述仍可由老師確認。"
+            : "要點還未夠。可以再講，或由老師按口述評分。";
         }
-      }
-      const ab = $("ansBox");
-      ab.classList.remove("is-hide");
-      ab.innerHTML =
-        "<h4>參考答案</h4><p>" +
-        (current.answer || "") +
-        "</p><p><small>近可接受：" +
-        (current.near || []).join("／") +
-        "</small></p><p>" +
-        (current.explain || "") +
-        "</p>";
+        if (ok) award(true);
+      };
+    }
+    $("markYes").onclick = () => award(true);
+    $("markNo").onclick = () => award(false);
+    $("doneQ").onclick = () => {
+      qLock = false;
+      const left = aliveIndexes().length;
+      $("spinBtn").disabled = left < 1;
+      $("spinBtn").textContent = left < 1 ? "30 個座號已抽完" : "轉盤抽人";
     };
   }
 
   function spin() {
-    if (spinning || numbers.length < 2) return;
+    if (spinning || qLock) return;
+    const alive = aliveIndexes();
+    if (!alive.length) return;
     spinning = true;
     $("spinBtn").disabled = true;
     const n = numbers.length;
-    let intendedWin = randInt(n);
+    const intendedWin = alive[randInt(alive.length)];
     const finalRot = rotationForIndex(intendedWin, n);
     const start = rotation;
     let delta = normAngle(finalRot - normAngle(start));
     if (delta < 0.0001) delta = Math.PI * 2;
-    const extra = (5 + Math.random() * 3) * Math.PI * 2;
+    const extra = (5 + Math.random()) * Math.PI * 2;
     const target = extra + delta;
-    const dur = 4200;
+    const dur = reduced ? 400 : 4600;
     const t0 = performance.now();
     let lastSeg = -1;
-    const ease = (t) => 1 - Math.pow(1 - t, 3);
+    const ease = (t) => 1 - Math.pow(1 - t, 4);
 
     function frame(now) {
       const p = Math.min(1, (now - t0) / dur);
@@ -690,18 +744,20 @@
       drawWheel();
       const seg = indexAtPointer(rotation, n);
       if (seg !== lastSeg) {
-        tickSound();
+        if (!reduced) tickSound();
         lastSeg = seg;
       }
       if (p < 1) requestAnimationFrame(frame);
       else {
         spinning = false;
         rotation = finalRot;
-        drawWheel();
         const landed = indexAtPointer(rotation, n);
         picked = numbers[landed];
+        used.add(picked);
         $("pickedNum").textContent = String(picked);
-        $("spinBtn").disabled = false;
+        bakeWheel();
+        drawWheel();
+        updateLeft();
         renderInlineQuestion();
       }
     }
@@ -711,9 +767,18 @@
   $("spinBtn").onclick = spin;
   $("hub").onclick = spin;
   $("reshuffleBtn").onclick = () => {
-    numbers = Array.from({ length: 30 }, (_, i) => i + 1);
+    used = new Set();
+    qLock = false;
     picked = null;
     $("pickedNum").textContent = "?";
+    $("spinBtn").disabled = false;
+    $("spinBtn").textContent = "轉盤抽人";
+    const box = $("qInline");
+    if (box) {
+      box.classList.add("is-empty");
+      box.innerHTML = "<p class=\"q-placeholder\">抽中座號後，題目會在轉盤旁邊出現。</p>";
+    }
+    updateLeft();
     bakeWheel();
     drawWheel();
   };
@@ -727,7 +792,7 @@
       return;
     }
     if (mode === "game") {
-      if ((e.key === " " || e.code === "Space") && !spinning && tag !== "BUTTON") {
+      if ((e.key === " " || e.code === "Space") && !spinning && !qLock && tag !== "BUTTON") {
         e.preventDefault();
         spin();
       }
@@ -743,10 +808,28 @@
     }
   });
 
+  let touchX = 0;
+  let touchY = 0;
+  deckEl.addEventListener("touchstart", (e) => {
+    const t = e.changedTouches[0];
+    touchX = t.clientX;
+    touchY = t.clientY;
+  }, { passive: true });
+  deckEl.addEventListener("touchend", (e) => {
+    if (mode !== "deck") return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchX;
+    const dy = t.clientY - touchY;
+    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy)) return;
+    if (dx < 0) $("nextBtn").click();
+    else $("prevBtn").click();
+  }, { passive: true });
+
   try {
     renderSlides();
     bakeWheel();
     drawWheel();
+    updateLeft();
     setMode("deck");
   } catch (err) {
     console.error("[1uy9pd]", err);
