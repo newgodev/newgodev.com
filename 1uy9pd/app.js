@@ -429,12 +429,12 @@
       show(deckEl);
       hide(gameEl);
       gameEl.classList.remove("game-enter");
-      deckNav.classList.remove("is-hide");
+      if (deckNav) deckNav.classList.remove("is-hide");
       updateDeckUI();
     } else {
       hide(deckEl);
       show(gameEl);
-      deckNav.classList.remove("is-hide");
+      if (deckNav) deckNav.classList.add("is-hide");
       $("progressBar").style.width = "100%";
       gameEl.classList.remove("game-enter");
       void gameEl.offsetWidth;
