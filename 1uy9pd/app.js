@@ -42,14 +42,23 @@
   const $ = (id) => document.getElementById(id);
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* Motion map (cookbook): each slide ≥1 intentional enter — not shared fade alone
-     1 cover rise+draw+foil+splash | 2 slap-bank 60ms | 3 tilt spring+splash
-     4 slap scenes | 5 foil sheen streak | 6 tip spring | 7 tilt spring
-     8 chip slap | 9 Volcán stamp | 10 count-up+stagger | 11 foil+rise
-     Wheel: canvas rAF ease-out + game-enter nudge */
+  /* Motion map: one unique enter pattern per slide (fx-* class on .slide)
+     1 cover  Aurelian rise + SVG draw + foil + splash
+     2 map    Volcán slap sticker bank (40ms)
+     3 vote   Stillwater perspective tilt from both sides + VS spin
+     4 scenes skew-sweep left→right + tag pop
+     5 mirror spin-in + sheen streak + reflect cards from right
+     6 scale  tip spring beam + fish swim / bear drop + bar grow
+     7 stamp  Volcán stamp slam (one by one)
+     8 weigh  lamp pendulum drop + halberd thrust + VS impact
+     9 chain  chip chain pop + arrow draw + virtue flip-down
+     10 stats count-up + drop-from-top + alternating side slides
+     11 close zoom-out title + gold rule draw + slide-in kicker
+     Wheel: canvas rAF ease-out + game-enter nudge + hub land pop */
   const SLIDES = [
     {
       tone: "dark",
+      fx: "cover",
       motion: "cover-rise+draw+foil+splash",
       html: `<div class="slide-inner hero" data-enter="cover">
         <div class="cover-rise">
@@ -68,11 +77,12 @@
     },
     {
       tone: "light",
-      motion: "slap-stagger-60ms",
-      html: `<div class="slide-inner" data-enter="slap">
+      fx: "map",
+      motion: "slap-sticker-40ms",
+      html: `<div class="slide-inner" data-enter="map">
         <p class="kicker">範圍地圖 · 撳卡睇例子</p>
         <h2>第5組重點一覽</h2>
-        <div class="map-grid slap-bank">
+        <div class="map-grid">
           <article class="map-card" data-tap style="--i:0;--r:-4"><h3><span class="status-dot"></span>仁愛謙和</h3><p>仁愛、恭敬謙讓、和為貴</p><p class="eg">例子：share 筆記；排隊唔插隊；輸完都唔互怪</p></article>
           <article class="map-card" data-tap style="--i:1;--r:3"><h3><span class="status-dot"></span>三反其身</h3><p>唔順利 → 先反省仁／智／敬</p><p class="eg">例子：朋友疏遠 → 先問自己做得夠唔夠</p></article>
           <article class="map-card" data-tap style="--i:2;--r:-2"><h3><span class="status-dot"></span>捨生取義</h3><p>魚＝舒服；熊掌＝義 → 取義</p><p class="eg">例子：唔抄功課；見欺負要出聲</p></article>
@@ -85,20 +95,21 @@
     },
     {
       tone: "dark",
-      motion: "tilt-spring+splash",
-      html: `<div class="slide-inner" data-enter="tilt">
+      fx: "vote",
+      motion: "perspective-tilt-both-sides",
+      html: `<div class="slide-inner" data-enter="vote">
         <p class="kicker">開場互動 · 全班投票</p>
         <h2>如果你是班長，你揀邊種？</h2>
         <p class="lead">撳左邊或右邊作答。</p>
-        <div class="vs tilt-bank">
+        <div class="vs">
           <button type="button" class="vs-card" data-vote="force">
-            <img class="prop" src="./assets/art/halberd.png" alt="武力">
+            <img class="prop" src="./assets/art/halberd.png?v=20261202g" alt="武力">
             <h3>以力服人</h3>
             <p>靠武力／恐嚇強迫<br>→ <strong>暫時俯首</strong></p>
           </button>
           <div class="vs-mid">VS</div>
           <button type="button" class="vs-card" data-vote="virtue">
-            <img class="prop lamp" src="./assets/art/lamp.png" alt="德行">
+            <img class="prop lamp" src="./assets/art/lamp.png?v=20261202g" alt="德行">
             <h3>以德服人</h3>
             <p>公道／帶頭／聽意見<br>→ <strong>心悅誠服</strong></p>
           </button>
@@ -108,11 +119,12 @@
     },
     {
       tone: "light",
-      motion: "slap-scenes-40ms",
-      html: `<div class="slide-inner" data-enter="slap">
+      fx: "scenes",
+      motion: "skew-sweep-LtoR",
+      html: `<div class="slide-inner" data-enter="scenes">
         <p class="kicker">仁愛謙和 · 三點精神</p>
         <h2>義禮的主要精神</h2>
-        <div class="grid3 slap-bank">
+        <div class="grid3">
           <article class="scene" data-tap style="--i:0;--r:-6"><span class="tag">一</span><h3>仁愛</h3><p>為君、為臣、為民都應遵守。心存仁愛，行為高尚而且偉大，不管在甚麼環境。</p><p class="secret">例子：把筆記分給未抄到的同學。</p></article>
           <article class="scene" data-tap style="--i:1;--r:4"><span class="tag">二</span><h3>恭敬與謙讓</h3><p>恭敬待人對事 → 得到信任，不招恥辱和失誤。互相尊重、謙讓 → 矛盾消解、衝突可避免。</p><p class="secret">例子：排隊不插隊；輸了也不互相怪責。</p></article>
           <article class="scene" data-tap style="--i:2;--r:-3"><span class="tag">三</span><h3>和為貴</h3><p>和平安定是心願，前提是仁愛之心。沒有愛人的心，就不會有符合義禮的行為，社會也就難以達至和平安定。</p><p class="secret">例子：先有愛人的心，才有義禮的行為。</p></article>
@@ -122,8 +134,9 @@
     },
     {
       tone: "dark",
-      motion: "foil-sheen-streak",
-      html: `<div class="slide-inner sanfan" data-enter="sheen">
+      fx: "mirror",
+      motion: "mirror-spin+sheen+slide-from-right",
+      html: `<div class="slide-inner sanfan" data-enter="mirror">
         <button type="button" class="mirror-wrap" data-mirror aria-label="銅鏡：三反其身">
           <img src="./assets/art/bronze-mirror.png" alt="青銅鏡">
           <span class="sheen" aria-hidden="true"></span>
@@ -131,17 +144,18 @@
         <div>
           <p class="kicker">三反其身</p>
           <h2>對自己的行為再三反省</h2>
-          <div class="reflect-card" data-reflect><b>愛人不親</b> → 反省「仁」</div>
-          <div class="reflect-card" data-reflect><b>治人不得</b> → 反省「智」</div>
-          <div class="reflect-card" data-reflect><b>禮人不答</b> → 反省「敬」</div>
+          <div class="reflect-card" data-reflect style="--i:0"><b>愛人不親</b> → 反省「仁」</div>
+          <div class="reflect-card" data-reflect style="--i:1"><b>治人不得</b> → 反省「智」</div>
+          <div class="reflect-card" data-reflect style="--i:2"><b>禮人不答</b> → 反省「敬」</div>
           <blockquote class="quote">只要自己的身心都端正了，天下的人自然會向你歸順。</blockquote>
         </div>
       </div>`
     },
     {
       tone: "light",
-      motion: "tip-spring",
-      html: `<div class="slide-inner" data-enter="tip">
+      fx: "scale",
+      motion: "tip-spring+swim+drop+bar-grow",
+      html: `<div class="slide-inner" data-enter="scale">
         <p class="kicker">生命與義禮 · 《告子上》</p>
         <h2>捨魚取熊掌 · 捨生取義</h2>
         <div class="scale-stage">
@@ -161,14 +175,15 @@
     },
     {
       tone: "dark",
-      motion: "volcan-stamp",
+      fx: "stamp",
+      motion: "stamp-slam-sequence",
       html: `<div class="slide-inner" data-enter="stamp">
         <p class="kicker">校園印章 · 撳卡蓋印</p>
         <h2>捨生取義 · 君子美德落地</h2>
         <p class="lead">價值次序，不是魯莽送死。撳卡蓋印。</p>
-        <div class="grid2 slap-bank">
-          <article class="scene stamp-card" data-stamp style="--i:0;--r:-6"><h3>考試 · 傳答案</h3><p>同學叫你傳答案。捨的是怕得罪人，取的是誠信。拒絕，改為一起溫習。</p><div class="stamp">義</div></article>
-          <article class="scene stamp-card" data-stamp style="--i:1;--r:5"><h3>操場 · 欺負</h3><p>看見有人被欺負，不要裝看不見。告訴老師，或站在被欺負的人旁邊。</p><div class="stamp">義</div></article>
+        <div class="grid2">
+          <article class="scene stamp-card" data-stamp style="--i:0;--r:-6"><h3>考試 · 傳答案</h3><p>同學叫你傳答案。捨的是怕得罪人，取的是誠信。你拒絕，並約同學一齊溫習。</p><div class="stamp">誠</div></article>
+          <article class="scene stamp-card" data-stamp style="--i:1;--r:5"><h3>操場 · 欺負</h3><p>看見有人被欺負，不要裝看不見。告訴老師，或站在被欺負的人旁邊。</p><div class="stamp">勇</div></article>
           <article class="scene stamp-card" data-stamp style="--i:2;--r:-4"><h3>成人之美</h3><p>同學做得好，真心恭喜，唔搶功。</p><div class="stamp">美</div></article>
           <article class="scene stamp-card" data-stamp style="--i:3;--r:3"><h3>正直不投機</h3><p>唔靠走捷徑換分；守底線。</p><div class="stamp">正</div></article>
         </div>
@@ -176,22 +191,24 @@
     },
     {
       tone: "light",
-      motion: "tilt-spring",
-      html: `<div class="slide-inner" data-enter="tilt">
+      fx: "weigh",
+      motion: "lamp-pendulum+halberd-thrust",
+      html: `<div class="slide-inner" data-enter="weigh">
         <p class="kicker">以德服人</p>
         <h2>主觀覺悟，不能外力強迫</h2>
-        <div class="vs tilt-bank">
-          <div class="vs-card"><img class="prop lamp" src="./assets/art/lamp.png" alt="燈，代表德行"><h3>王者 · 德行</h3><p>→ 心悅誠服</p></div>
+        <div class="vs">
+          <div class="vs-card"><img class="prop lamp" src="./assets/art/lamp.png?v=20261202g" alt="燈，代表德行"><h3>王者 · 德行</h3><p>→ 心悅誠服</p></div>
           <div class="vs-mid">VS</div>
-          <div class="vs-card"><img class="prop" src="./assets/art/halberd.png" alt="戟，代表武力"><h3>霸者 · 武力</h3><p>→ 暫時俯首</p></div>
+          <div class="vs-card"><img class="prop" src="./assets/art/halberd.png?v=20261202g" alt="戟，代表武力"><h3>霸者 · 武力</h3><p>→ 暫時俯首</p></div>
         </div>
         <p class="quote">君子應該以德服人。</p>
       </div>`
     },
     {
       tone: "dark",
-      motion: "chip-slap+stagger",
-      html: `<div class="slide-inner" data-enter="chips">
+      fx: "chain",
+      motion: "chip-chain+arrow-draw+flip-down",
+      html: `<div class="slide-inner" data-enter="chain">
         <p class="kicker">人格論 · 天賦尊嚴</p>
         <h2>憐憫＋羞恥 → 尊嚴人格</h2>
         <div class="flow">
@@ -200,7 +217,7 @@
           <span class="chip" style="--r:-2">仁義之心</span><span class="arrow">→</span>
           <span class="chip" style="--r:5">尊嚴人格</span>
         </div>
-        <div class="virtue-grid slap-bank">
+        <div class="virtue-grid">
           <span style="--i:0;--r:-3">成人之美，與人為善</span>
           <span style="--i:1;--r:4">寬容，見人長處</span>
           <span style="--i:2;--r:-5">言行一致，真誠</span>
@@ -212,30 +229,33 @@
     },
     {
       tone: "light",
-      motion: "count-up+stagger-rise",
+      fx: "stats",
+      motion: "count-up+drop+side-slides",
       html: `<div class="slide-inner" data-enter="stats">
         <p class="kicker">《孟子》簡介</p>
         <h2>語錄體 · 七篇</h2>
-        <div class="stat-row stagger">
-          <div class="stat"><b data-count="7">0</b><span>篇</span></div>
-          <div class="stat"><b data-count="261">0</b><span>章</span></div>
-          <div class="stat"><b data-count="34600">0</b><span>餘字</span></div>
-          <div class="stat"><b data-count="70">0</b><span>餘家注</span></div>
+        <div class="stat-row">
+          <div class="stat" style="--i:0"><b data-count="7">0</b><span>篇</span></div>
+          <div class="stat" style="--i:1"><b data-count="261">0</b><span>章</span></div>
+          <div class="stat" style="--i:2"><b data-count="34600">0</b><span>餘字</span></div>
+          <div class="stat" style="--i:3"><b data-count="70">0</b><span>餘家注</span></div>
         </div>
-        <div class="timeline stagger">
-          <article><h3>說一 · 自著</h3><p>孟子自己撰寫。</p></article>
-          <article><h3>說二 · 弟子記述</h3><p>萬章、公孫丑等所記。韓愈主此說。</p></article>
-          <article><h3>說三 · 合著</h3><p>孟子與其弟子一起寫成。</p></article>
+        <div class="timeline">
+          <article style="--i:0"><h3>說一 · 自著</h3><p>孟子自己撰寫。</p></article>
+          <article style="--i:1"><h3>說二 · 弟子記述</h3><p>萬章、公孫丑等所記。韓愈主此說。</p></article>
+          <article style="--i:2"><h3>說三 · 合著</h3><p>孟子與其弟子一起寫成。</p></article>
         </div>
         <p class="quote">語錄體。七篇：梁惠王、公孫丑、滕文公、離婁、萬章、告子、盡心。篇名取篇首二三字，各分上下。261章，約34600餘字。漢文帝曾立傳記博士，其後取消。韓愈於唐代推崇孟子。注家七十餘家。</p>
       </div>`
     },
     {
       tone: "dark",
-      motion: "foil+cover-rise",
-      html: `<div class="slide-inner cover-rise" data-enter="cover">
+      fx: "close",
+      motion: "zoom-out+rule-draw+kicker-slide",
+      html: `<div class="slide-inner" data-enter="close">
         <p class="kicker">收束</p>
-        <h1 class="foil-title">仁愛謙和 · 天賦尊嚴</h1>
+        <h1 class="gold-title">仁愛謙和 · 天賦尊嚴</h1>
+        <span class="rule" aria-hidden="true"></span>
         <p class="lead">今日記住：仁愛 → 謙讓 → 和；反省自己；捨生取義守底線；以德服人；憐憫與羞恥立人格。</p>
         <p class="quote">下一站：轉盤問答。抽座號後，題目在轉盤旁邊展開，沒有彈窗。</p>
         <p class="click-hint">撳「轉盤問答」或再撳下一頁</p>
@@ -278,23 +298,12 @@
     if (el) el.classList.add("is-hide");
   }
 
-  function replayStagger(root) {
-    if (reduced || !root) return;
-    root.querySelectorAll(".stagger").forEach((box) => {
-      box.classList.remove("stagger");
-      void box.offsetWidth;
-      box.classList.add("stagger");
-    });
-  }
-
   /** Restart slide-specific cookbook enter (class toggle). */
   function playEnter(slideEl) {
     if (!slideEl) return;
     slideEl.classList.remove("enter-on");
     void slideEl.offsetWidth;
     if (!reduced) slideEl.classList.add("enter-on");
-
-    replayStagger(slideEl);
 
     const splash = slideEl.querySelector("[data-splash]");
     if (splash && !reduced) {
@@ -320,7 +329,7 @@
       }
       window.setTimeout(() => {
         card.classList.add("open");
-      }, 80 + i * 40);
+      }, 260 + i * 320);
     });
 
     if (slideEl.querySelector("[data-count]")) runCountUp(slideEl);
@@ -404,7 +413,7 @@
     deckEl.innerHTML = "";
     SLIDES.forEach((s, i) => {
       const el = document.createElement("section");
-      el.className = "slide tone-" + s.tone + (i === 0 ? " on" : "");
+      el.className = "slide tone-" + s.tone + " fx-" + s.fx + (i === 0 ? " on" : "");
       el.dataset.motion = s.motion || "";
       el.innerHTML = s.html;
       wireSlide(el);
@@ -721,24 +730,52 @@
     };
   }
 
+  function setHubState(state, seat) {
+    const hub = $("hub");
+    const num = $("pickedNum");
+    const label = $("hubLabel");
+    const banner = $("pickBanner");
+    hub.classList.remove("is-landed", "is-spinning");
+    if (state === "landed") {
+      num.textContent = String(seat);
+      if (label) label.textContent = "座號";
+      void hub.offsetWidth;
+      hub.classList.add("is-landed");
+      if (banner) {
+        banner.hidden = false;
+        banner.textContent = "抽中：座號 " + seat;
+      }
+    } else if (state === "spinning") {
+      num.textContent = "…";
+      if (label) label.textContent = "轉緊";
+      hub.classList.add("is-spinning");
+      if (banner) banner.hidden = true;
+    } else {
+      num.textContent = "?";
+      if (label) label.textContent = "抽座號";
+      if (banner) banner.hidden = true;
+    }
+  }
+
   function spin() {
     if (spinning || qLock) return;
     const alive = aliveIndexes();
     if (!alive.length) return;
     spinning = true;
     $("spinBtn").disabled = true;
+    setHubState("spinning");
     const n = numbers.length;
     const intendedWin = alive[randInt(alive.length)];
     const finalRot = rotationForIndex(intendedWin, n);
     const start = rotation;
     let delta = normAngle(finalRot - normAngle(start));
     if (delta < 0.0001) delta = Math.PI * 2;
-    const extra = (5 + Math.random()) * Math.PI * 2;
+    const extra = (3 + Math.random()) * Math.PI * 2;
     const target = extra + delta;
-    const dur = reduced ? 400 : 4600;
+    const dur = reduced ? 300 : 2400;
     const t0 = performance.now();
     let lastSeg = -1;
-    const ease = (t) => 1 - Math.pow(1 - t, 4);
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
 
     function frame(now) {
       const p = Math.min(1, (now - t0) / dur);
@@ -756,7 +793,7 @@
         const landed = indexAtPointer(rotation, n);
         picked = numbers[landed];
         used.add(picked);
-        $("pickedNum").textContent = String(picked);
+        setHubState("landed", picked);
         bakeWheel();
         drawWheel();
         updateLeft();
@@ -772,7 +809,7 @@
     used = new Set();
     qLock = false;
     picked = null;
-    $("pickedNum").textContent = "?";
+    setHubState("idle");
     $("spinBtn").disabled = false;
     $("spinBtn").textContent = "轉盤抽人";
     const box = $("qInline");
