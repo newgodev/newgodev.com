@@ -784,21 +784,6 @@
     ));
   }
 
-  function oralHit(q, text) {
-    const groups = Array.isArray(q.groups) ? q.groups : [];
-    const need = q.need || 1;
-    const t = String(text || "").replace(/\s+/g, "");
-    if (!t) return false;
-    if (!groups.length) {
-      return (q.near || []).some((w) => t.includes(String(w).replace(/\s+/g, "")));
-    }
-    let n = 0;
-    groups.forEach((g) => {
-      if (g.some((w) => t.includes(String(w).replace(/\s+/g, "")))) n += 1;
-    });
-    return n >= need;
-  }
-
   function filteredBank() {
     const all = bank();
     if (diffFilter === "all") return all;
@@ -837,36 +822,27 @@
     box.classList.remove("is-empty");
     const d = current.diff || "easy";
     const diffLabel = d === "easy" ? "易" : d === "medium" ? "中" : "難";
-    const isMc = current.type === "mc" && Array.isArray(current.choices);
     const letters = ["A", "B", "C", "D", "E", "F"];
-
-    let body = "";
-    if (isMc) {
-      const opts = shuffle(current.choices);
-      body = '<div class="choices" id="qChoices">' + opts.map((c, i) => (
-        '<button type="button" data-value="' + esc(c) + '"><b>' + letters[i] + ".</b> " + esc(c) + "</button>"
-      )).join("") + "</div>";
-    } else {
-      body = '<div class="oral-box"><label for="oralInput">可打關鍵句，或直接口述</label>' +
-        '<textarea id="oralInput" spellcheck="false" placeholder="打到要點即可，或直接口述由組員／老師評分"></textarea>' +
-        '<button type="button" class="btn" id="checkOral">對一對關鍵詞</button>' +
-        '<p id="oralNote" class="oral-note" hidden></p></div>';
-    }
+    const opts = shuffle(Array.isArray(current.choices) ? current.choices : [current.answer]);
+    const body = '<div class="choices" id="qChoices">' + opts.map((c, i) => (
+      '<button type="button" data-value="' + esc(c) + '"><b>' + letters[i] + ".</b> " + esc(c) + "</button>"
+    )).join("") + "</div>";
 
     box.innerHTML =
       '<span class="pill">座號 ' + esc(picked) + "</span>" +
       '<span class="pill">' + diffLabel + "</span>" +
+      '<span class="pill">選擇題</span>' +
       "<h3>" + esc(current.q) + "</h3>" +
       body +
       '<div class="wheel-actions">' +
-      '<button type="button" class="btn accent" id="showAnsBtn">' + (isMc ? "睇答案" : "睇參考答案") + "</button>" +
+      '<button type="button" class="btn accent" id="showAnsBtn">睇答案</button>' +
       '<button type="button" class="btn ghost" id="hintBtn">提示</button>' +
       '<button type="button" class="btn warn" id="skipAbsentBtn">缺席／換人重抽</button></div>' +
       '<div class="hint-box is-hide" id="hintBox"></div>' +
       '<div class="answer-box is-hide" id="ansBox"></div>' +
       '<div class="judge-status is-hide" id="judgeStatus" aria-live="polite"></div>' +
       '<div class="mark-row">' +
-      '<button type="button" class="btn primary" id="markYes">口述答中／近似 (+1)</button>' +
+      '<button type="button" class="btn primary" id="markYes">答中 (+1)</button>' +
       '<button type="button" class="btn ghost" id="markNo">未答中</button>' +
       '<button type="button" class="btn" id="doneQ">完成，繼續抽</button></div>';
 
@@ -874,11 +850,9 @@
       const ab = $("ansBox");
       if (!ab) return;
       ab.classList.remove("is-hide");
-      const nearList = (current.near || []).map(esc).join("／");
       ab.innerHTML =
-        "<h4>參考答案</h4><p>" + esc(current.answer || "") + "</p>" +
-        (nearList ? "<p><small>近似也算：" + nearList + "</small></p>" : "") +
-        "<p>" + esc(current.explain || "") + "</p>";
+        "<h4>正確答案</h4><p><strong>" + esc(current.answer || "") + "</strong></p>" +
+        (current.explain ? "<p>" + esc(current.explain) + "</p>" : "");
     }
 
     function revealMcChoices() {
@@ -910,7 +884,7 @@
           st.textContent = "✅ 已計分（+1 分）— 如撳錯可改撳「未答中」";
         } else {
           st.classList.add("no");
-          st.textContent = "❌ 本題未計分 — 如口述近似可改撳「口述答中／近似」";
+          st.textContent = "❌ 本題未計分 — 如撳錯可改撳「答中 (+1)」";
         }
       }
       const yesBtn = $("markYes");
@@ -944,37 +918,14 @@
     const showBtn = $("showAnsBtn");
     if (showBtn) {
       showBtn.onclick = () => {
-        // If presenter clicked an MC choice first, grade immediately;
-        // otherwise just reveal the reference answer WITHOUT locking manual oral scoring!
-        if (isMc && pickedChoice != null && qOutcome === null) {
+        // If presenter clicked an A/B/C/D choice first, grade immediately;
+        // otherwise reveal the correct answer WITHOUT locking manual scoring!
+        if (pickedChoice != null && qOutcome === null) {
           setOutcome(pickedChoice === current.answer ? "yes" : "no");
         } else {
           showAnswer();
           revealMcChoices();
         }
-      };
-    }
-
-    const checkOral = $("checkOral");
-    if (checkOral) {
-      checkOral.onclick = () => {
-        const raw = ($("oralInput") && $("oralInput").value) || "";
-        const note = $("oralNote");
-        if (!raw.trim()) {
-          if (note) {
-            note.hidden = false;
-            note.textContent = "未輸入文字——可直接口述，再由組員／老師撳下方評分。";
-          }
-          return;
-        }
-        const ok = oralHit(current, raw);
-        if (note) {
-          note.hidden = false;
-          note.textContent = ok
-            ? "打中的要點夠數，已先計一分。口述仍可由老師確認。"
-            : "要點還未夠。可以補充再對，或由老師按口述直接評分。";
-        }
-        if (ok) setOutcome("yes");
       };
     }
 
