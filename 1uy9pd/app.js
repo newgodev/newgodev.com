@@ -42,6 +42,14 @@
   const $ = (id) => document.getElementById(id);
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* 3G 第5組組員座號（11、26、28、30）自動排除於抽籤轉盤外 */
+  const CLASS_MAX = 30;
+  const GROUP_EXCLUDED = Object.freeze([11, 26, 28, 30]);
+  const EXCLUDED_SET = new Set(GROUP_EXCLUDED);
+  const numbers = Array.from({ length: CLASS_MAX }, (_, i) => i + 1).filter(
+    (n) => !EXCLUDED_SET.has(n)
+  );
+
   /* Motion map: one unique enter pattern per slide (fx-* class on .slide)
      1 cover  Aurelian rise + SVG draw + foil + splash
      2 map    Volcán slap sticker bank (40ms)
@@ -257,7 +265,7 @@
         <h1 class="gold-title">仁愛謙和 · 天賦尊嚴</h1>
         <span class="rule" aria-hidden="true"></span>
         <p class="lead">今日記住：仁愛 → 謙讓 → 和；反省自己；捨生取義守底線；以德服人；憐憫與羞恥立人格。</p>
-        <p class="quote">下一站：轉盤問答。抽座號後，題目在轉盤旁邊展開，沒有彈窗。</p>
+        <p class="quote">下一站：轉盤問答（已自動排除第5組 11、26、28、30 號）。抽座號後，題目在轉盤旁邊展開，沒有彈窗。</p>
         <p class="click-hint">撳「轉盤問答」或再撳下一頁</p>
       </div>`
     }
@@ -265,23 +273,37 @@
 
   let idx = 0;
   let mode = "deck";
-  let numbers = Array.from({ length: 30 }, (_, i) => i + 1);
   let used = new Set();
+  let absent = new Set();
+  let history = [];
   let qLock = false;
-  let scored = false;
   let rotation = 0;
   let spinning = false;
+  let spinToken = 0;
+  let spinRaf = 0;
   let picked = null;
   let score = 0;
   let played = 0;
   let current = null;
+  let pendingQuestion = null;
   let pickedChoice = null;
+  let qOutcome = null; // null | "yes" | "no"
+  let diffFilter = "all";
   let qOrder = [];
   let qPos = -1;
+  let muted = false;
+  let reshuffleArmed = false;
+  let reshuffleTimer = 0;
+  let enterTimers = [];
+  let enterRafs = [];
+
+  try {
+    muted = localStorage.getItem("mx5_1uy9pd_muted") === "1";
+  } catch (_) {}
 
   const COLORS = [
     "#1f6b55", "#2f8f72", "#c45a3b", "#8a5a2b", "#3d6b8a",
-    "#5a7a3d", "#8a3d5a", "#4a5a6a", "#6b4a1f", "#2a5a4a"
+    "#6a3d72", "#8a3d5a", "#4a5a6a", "#6b4a1f", "#2a5a4a"
   ];
 
   const deckEl = $("deck");
@@ -298,9 +320,65 @@
     if (el) el.classList.add("is-hide");
   }
 
+  function clearEnterEffects() {
+    enterTimers.forEach((id) => window.clearTimeout(id));
+    enterTimers = [];
+    enterRafs.forEach((id) => window.cancelAnimationFrame(id));
+    enterRafs = [];
+  }
+
+  function cancelActiveSpin() {
+    spinToken += 1;
+    if (spinRaf) {
+      window.cancelAnimationFrame(spinRaf);
+      spinRaf = 0;
+    }
+    spinning = false;
+  }
+
+  function syncSpinControls() {
+    const left = aliveIndexes().length;
+    const disabled = spinning || qLock || left < 1;
+    const spinBtn = $("spinBtn");
+    const hub = $("hub");
+    if (spinBtn) {
+      spinBtn.disabled = disabled;
+      if (spinning) {
+        spinBtn.textContent = "轉動中…";
+      } else if (left < 1 && !qLock) {
+        spinBtn.textContent = numbers.length + " 位同學已抽完";
+      } else {
+        spinBtn.textContent = "轉盤抽人";
+      }
+    }
+    if (hub) hub.disabled = disabled;
+  }
+
+  function syncMuteUI() {
+    const btn = $("muteBtn");
+    if (!btn) return;
+    btn.textContent = muted ? "🔇 靜音" : "🔊 音效";
+    btn.setAttribute("aria-pressed", muted ? "true" : "false");
+  }
+
+  function disarmReshuffle() {
+    reshuffleArmed = false;
+    if (reshuffleTimer) {
+      window.clearTimeout(reshuffleTimer);
+      reshuffleTimer = 0;
+    }
+    const btn = $("reshuffleBtn");
+    if (btn) {
+      btn.classList.remove("reshuffle-confirm");
+      btn.textContent = "重設轉盤";
+    }
+  }
+
   /** Restart slide-specific cookbook enter (class toggle). */
   function playEnter(slideEl) {
+    clearEnterEffects();
     if (!slideEl) return;
+    slideEl.scrollTop = 0;
     slideEl.classList.remove("enter-on");
     void slideEl.offsetWidth;
     if (!reduced) slideEl.classList.add("enter-on");
@@ -327,9 +405,10 @@
         card.classList.add("open");
         return;
       }
-      window.setTimeout(() => {
+      const tid = window.setTimeout(() => {
         card.classList.add("open");
       }, 260 + i * 320);
+      enterTimers.push(tid);
     });
 
     if (slideEl.querySelector("[data-count]")) runCountUp(slideEl);
@@ -343,27 +422,50 @@
         el.textContent = String(target);
         return;
       }
-      const t0 = performance.now();
+      let t0 = null;
       const dur = 900;
       function frame(now) {
-        const p = Math.min(1, (now - t0) / dur);
+        if (t0 === null) t0 = now;
+        const p = Math.max(0, Math.min(1, (now - t0) / dur));
         const eased = 1 - Math.pow(1 - p, 3);
         el.textContent = String(Math.round(target * eased));
-        if (p < 1) requestAnimationFrame(frame);
+        if (p < 1) {
+          const rid = requestAnimationFrame(frame);
+          enterRafs.push(rid);
+        }
       }
-      requestAnimationFrame(frame);
+      const rid = requestAnimationFrame(frame);
+      enterRafs.push(rid);
+    });
+  }
+
+  function wireInteractiveCard(card, onActivate) {
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-expanded", card.classList.contains("open") ? "true" : "false");
+    card.addEventListener("click", onActivate);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        e.stopPropagation();
+        onActivate();
+      }
     });
   }
 
   function wireSlide(slideEl) {
     slideEl.querySelectorAll("[data-tap]").forEach((card) => {
-      card.addEventListener("click", () => card.classList.toggle("open"));
+      wireInteractiveCard(card, () => {
+        const isOpen = card.classList.toggle("open");
+        card.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      });
     });
     slideEl.querySelectorAll("[data-stamp]").forEach((card) => {
-      card.addEventListener("click", () => {
+      wireInteractiveCard(card, () => {
         card.classList.remove("open");
         void card.offsetWidth;
         card.classList.add("open");
+        card.setAttribute("aria-expanded", "true");
       });
     });
     slideEl.querySelectorAll("[data-vote]").forEach((btn) => {
@@ -396,9 +498,10 @@
       mirror.addEventListener("click", () => {
         slideEl.querySelectorAll("[data-reflect]").forEach((card, i) => {
           card.classList.remove("lit", "anim-pop");
-          window.setTimeout(() => {
+          const tid = window.setTimeout(() => {
             card.classList.add("lit", "anim-pop");
           }, reduced ? 0 : 40 + i * 80);
+          enterTimers.push(tid);
         });
         const sheen = mirror.querySelector(".sheen");
         if (!sheen || reduced) return;
@@ -431,11 +534,22 @@
       else el.classList.remove("enter-on");
     });
     $("pageLabel").textContent = idx + 1 + " / " + SLIDES.length;
+    const prevBtn = $("prevBtn");
+    const nextBtn = $("nextBtn");
+    if (prevBtn) prevBtn.disabled = idx === 0;
+    if (nextBtn) {
+      nextBtn.textContent = idx === SLIDES.length - 1 ? "進入轉盤 →" : "下一頁";
+    }
     const bar = $("progressBar");
     if (bar) bar.style.width = ((idx + 1) / SLIDES.length) * 100 + "%";
   }
 
   function setMode(next) {
+    if (next === "deck" && spinning) {
+      cancelActiveSpin();
+      setHubState(picked != null ? "landed" : "idle", picked);
+      syncSpinControls();
+    }
     mode = next;
     $("modeDeck").classList.toggle("on", mode === "deck");
     $("modeGame").classList.toggle("on", mode === "game");
@@ -447,6 +561,7 @@
       if (deckNav) deckNav.classList.remove("is-hide");
       updateDeckUI();
     } else {
+      clearEnterEffects();
       hide(deckEl);
       show(gameEl);
       if (deckNav) deckNav.classList.add("is-hide");
@@ -457,6 +572,7 @@
       if (!reduced) gameEl.classList.add("game-enter");
       bakeWheel();
       drawWheel();
+      syncSpinControls();
     }
   }
 
@@ -467,8 +583,10 @@
       setMode("deck");
       return;
     }
-    idx = Math.max(0, idx - 1);
-    updateDeckUI();
+    if (idx > 0) {
+      idx -= 1;
+      updateDeckUI();
+    }
   };
   $("nextBtn").onclick = () => {
     if (mode === "game") return;
@@ -508,7 +626,7 @@
     return Math.floor(normAngle(-rot) / arc) % n;
   }
 
-  /* Offscreen bitmap wheel (Opus/Fable canvas discipline: draw as f(angle)) */
+  /* Crisp 840x840 offscreen bitmap wheel with gold bezel & rim pins */
   function bakeWheel() {
     const n = numbers.length;
     offscreen = document.createElement("canvas");
@@ -517,9 +635,17 @@
     const octx = offscreen.getContext("2d");
     const cx = offscreen.width / 2;
     const cy = offscreen.height / 2;
-    const r = cx - 8;
+    const outerR = cx - 6;
+    const r = cx - 18;
     const arc = (Math.PI * 2) / n;
     octx.clearRect(0, 0, offscreen.width, offscreen.height);
+
+    // Outer gold bezel ring
+    octx.beginPath();
+    octx.arc(cx, cy, outerR, 0, Math.PI * 2);
+    octx.fillStyle = "#c89649";
+    octx.fill();
+
     for (let i = 0; i < n; i++) {
       const start = i * arc - Math.PI / 2;
       const end = start + arc;
@@ -527,21 +653,36 @@
       octx.moveTo(cx, cy);
       octx.arc(cx, cy, r, start, end);
       octx.closePath();
-      const taken = used.has(numbers[i]);
+      const seat = numbers[i];
+      const taken = used.has(seat);
+      const isAbs = absent.has(seat);
       const mid = start + arc / 2;
-      octx.fillStyle = taken ? "#4a524e" : COLORS[i % COLORS.length];
+      octx.fillStyle = taken ? (isAbs ? "#3a2d2b" : "#444d48") : COLORS[i % COLORS.length];
       octx.fill();
-      octx.strokeStyle = "rgba(0,0,0,.25)";
+      octx.strokeStyle = "rgba(0,0,0,.28)";
+      octx.lineWidth = 2;
       octx.stroke();
+
       octx.save();
       octx.translate(cx, cy);
       octx.rotate(mid + Math.PI / 2);
       octx.textAlign = "center";
       octx.textBaseline = "middle";
-      octx.fillStyle = taken ? "#b7b2a8" : "#fff";
-      octx.font = "700 22px sans-serif";
-      octx.fillText(String(numbers[i]), 0, -(r - 32));
+      octx.fillStyle = taken ? "#9f9b91" : "#ffffff";
+      octx.font = "700 30px 'Noto Sans TC', system-ui, sans-serif";
+      octx.fillText(String(seat), 0, -(r - 44));
       octx.restore();
+    }
+
+    // Rim pins on every wedge boundary for clear visual motion
+    for (let i = 0; i < n; i++) {
+      const ang = i * arc - Math.PI / 2;
+      const px = cx + Math.cos(ang) * (r + 5);
+      const py = cy + Math.sin(ang) * (r + 5);
+      octx.beginPath();
+      octx.arc(px, py, 3.5, 0, Math.PI * 2);
+      octx.fillStyle = "#fff5dc";
+      octx.fill();
     }
   }
 
@@ -558,18 +699,49 @@
   }
 
   let audioCtx = null;
-  function tickSound() {
+  function unlockAudio() {
+    if (muted) return;
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    } catch (_) {}
+  }
+
+  function tickSound() {
+    if (muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") return;
       const o = audioCtx.createOscillator();
       const g = audioCtx.createGain();
-      o.frequency.value = 700 + randInt(200);
-      g.gain.value = 0.035;
+      o.frequency.value = 680 + randInt(220);
+      g.gain.value = 0.032;
       o.connect(g);
       g.connect(audioCtx.destination);
       o.start();
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
-      o.stop(audioCtx.currentTime + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.045);
+      o.stop(audioCtx.currentTime + 0.055);
+    } catch (_) {}
+  }
+
+  function landSound() {
+    if (muted || reduced) return;
+    try {
+      if (!audioCtx || audioCtx.state === "suspended") return;
+      const now = audioCtx.currentTime;
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "triangle";
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, now + i * 0.06);
+        g.gain.exponentialRampToValueAtTime(0.05, now + i * 0.06 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.24);
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start(now + i * 0.06);
+        o.stop(now + i * 0.06 + 0.26);
+      });
     } catch (_) {}
   }
 
@@ -586,6 +758,26 @@
     if (el) el.textContent = String(aliveIndexes().length);
   }
 
+  function renderHistory() {
+    const row = $("historyRow");
+    if (!row) return;
+    if (!history.length) {
+      row.hidden = true;
+      row.innerHTML = "";
+      return;
+    }
+    row.hidden = false;
+    row.innerHTML =
+      '<span class="history-label">已抽：</span>' +
+      history
+        .map((item) =>
+          item.absent
+            ? '<span class="hist-chip is-absent" title="缺席跳過">' + esc(item.seat) + "號(缺)</span>"
+            : '<span class="hist-chip">' + esc(item.seat) + "號</span>"
+        )
+        .join("");
+  }
+
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, (ch) => (
       { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
@@ -596,6 +788,7 @@
     const groups = Array.isArray(q.groups) ? q.groups : [];
     const need = q.need || 1;
     const t = String(text || "").replace(/\s+/g, "");
+    if (!t) return false;
     if (!groups.length) {
       return (q.near || []).some((w) => t.includes(String(w).replace(/\s+/g, "")));
     }
@@ -606,8 +799,20 @@
     return n >= need;
   }
 
+  function filteredBank() {
+    const all = bank();
+    if (diffFilter === "all") return all;
+    const sub = all.filter((q) => (q.diff || "easy") === diffFilter);
+    return sub.length ? sub : all;
+  }
+
   function pullQuestion() {
-    const b = bank();
+    if (pendingQuestion) {
+      current = pendingQuestion;
+      pendingQuestion = null;
+      return;
+    }
+    const b = filteredBank();
     if (!qOrder.length || qPos >= qOrder.length - 1) {
       const next = shuffle(b);
       if (current && next.length > 1 && next[0] === current) next.push(next.shift());
@@ -624,9 +829,9 @@
     played += 1;
     $("playedPill").textContent = String(played);
     pickedChoice = null;
-    scored = false;
+    qOutcome = null;
     qLock = true;
-    $("spinBtn").disabled = true;
+    syncSpinControls();
 
     const box = $("qInline");
     box.classList.remove("is-empty");
@@ -643,8 +848,8 @@
       )).join("") + "</div>";
     } else {
       body = '<div class="oral-box"><label for="oralInput">可打關鍵句，或直接口述</label>' +
-        '<textarea id="oralInput" spellcheck="false" placeholder="打到要點即可"></textarea>' +
-        '<button type="button" class="btn" id="checkOral">對一對</button>' +
+        '<textarea id="oralInput" spellcheck="false" placeholder="打到要點即可，或直接口述由組員／老師評分"></textarea>' +
+        '<button type="button" class="btn" id="checkOral">對一對關鍵詞</button>' +
         '<p id="oralNote" class="oral-note" hidden></p></div>';
     }
 
@@ -654,80 +859,174 @@
       "<h3>" + esc(current.q) + "</h3>" +
       body +
       '<div class="wheel-actions">' +
-      (isMc ? '<button type="button" class="btn accent" id="showAnsBtn">睇答案</button>' : "") +
-      '<button type="button" class="btn ghost" id="hintBtn">提示</button></div>' +
+      '<button type="button" class="btn accent" id="showAnsBtn">' + (isMc ? "睇答案" : "睇參考答案") + "</button>" +
+      '<button type="button" class="btn ghost" id="hintBtn">提示</button>' +
+      '<button type="button" class="btn warn" id="skipAbsentBtn">缺席／換人重抽</button></div>' +
       '<div class="hint-box is-hide" id="hintBox"></div>' +
       '<div class="answer-box is-hide" id="ansBox"></div>' +
+      '<div class="judge-status is-hide" id="judgeStatus" aria-live="polite"></div>' +
       '<div class="mark-row">' +
-      '<button type="button" class="btn primary" id="markYes">口述答中／近似</button>' +
+      '<button type="button" class="btn primary" id="markYes">口述答中／近似 (+1)</button>' +
       '<button type="button" class="btn ghost" id="markNo">未答中</button>' +
       '<button type="button" class="btn" id="doneQ">完成，繼續抽</button></div>';
 
     function showAnswer() {
       const ab = $("ansBox");
+      if (!ab) return;
       ab.classList.remove("is-hide");
-      ab.innerHTML = "<h4>參考答案</h4><p>" + esc(current.answer || "") + "</p><p><small>近似也算：" +
-        (current.near || []).map(esc).join("／") + "</small></p><p>" + esc(current.explain || "") + "</p>";
+      const nearList = (current.near || []).map(esc).join("／");
+      ab.innerHTML =
+        "<h4>參考答案</h4><p>" + esc(current.answer || "") + "</p>" +
+        (nearList ? "<p><small>近似也算：" + nearList + "</small></p>" : "") +
+        "<p>" + esc(current.explain || "") + "</p>";
     }
 
-    function award(ok) {
-      if (scored) return;
-      scored = true;
-      if (ok) {
-        score += 1;
-        $("scorePill").textContent = String(score);
-      }
-      showAnswer();
+    function revealMcChoices() {
       const choices = box.querySelector("#qChoices");
       if (!choices) return;
       choices.querySelectorAll("button").forEach((btn) => {
+        btn.classList.remove("ok", "bad");
         if (btn.dataset.value === current.answer) btn.classList.add("ok");
         else if (pickedChoice && btn.dataset.value === pickedChoice) btn.classList.add("bad");
         btn.disabled = true;
       });
     }
 
+    function setOutcome(nextOutcome) {
+      if (qOutcome !== nextOutcome) {
+        if (nextOutcome === "yes" && qOutcome !== "yes") score += 1;
+        else if (nextOutcome === "no" && qOutcome === "yes") score = Math.max(0, score - 1);
+        qOutcome = nextOutcome;
+        $("scorePill").textContent = String(score);
+      }
+      showAnswer();
+      revealMcChoices();
+
+      const st = $("judgeStatus");
+      if (st) {
+        st.classList.remove("is-hide", "ok", "no");
+        if (qOutcome === "yes") {
+          st.classList.add("ok");
+          st.textContent = "✅ 已計分（+1 分）— 如撳錯可改撳「未答中」";
+        } else {
+          st.classList.add("no");
+          st.textContent = "❌ 本題未計分 — 如口述近似可改撳「口述答中／近似」";
+        }
+      }
+      const yesBtn = $("markYes");
+      const noBtn = $("markNo");
+      const doneBtn = $("doneQ");
+      const skipBtn = $("skipAbsentBtn");
+      if (yesBtn) yesBtn.classList.toggle("is-selected", qOutcome === "yes");
+      if (noBtn) noBtn.classList.toggle("is-selected", qOutcome === "no");
+      if (doneBtn) doneBtn.classList.add("accent");
+      if (skipBtn) skipBtn.disabled = true;
+    }
+
     const choices = box.querySelector("#qChoices");
     if (choices) {
       choices.querySelectorAll("button").forEach((btn) => {
         btn.onclick = () => {
-          if (scored) return;
+          if (qOutcome !== null) return;
           choices.querySelectorAll("button").forEach((x) => x.classList.remove("on"));
           btn.classList.add("on");
           pickedChoice = btn.dataset.value;
         };
       });
     }
+
     $("hintBtn").onclick = () => {
       const hb = $("hintBox");
       hb.classList.remove("is-hide");
       hb.textContent = "提示：" + (current.hint || "想想筆記重點。");
     };
+
     const showBtn = $("showAnsBtn");
-    if (showBtn) showBtn.onclick = () => award(pickedChoice != null && pickedChoice === current.answer);
+    if (showBtn) {
+      showBtn.onclick = () => {
+        // If presenter clicked an MC choice first, grade immediately;
+        // otherwise just reveal the reference answer WITHOUT locking manual oral scoring!
+        if (isMc && pickedChoice != null && qOutcome === null) {
+          setOutcome(pickedChoice === current.answer ? "yes" : "no");
+        } else {
+          showAnswer();
+          revealMcChoices();
+        }
+      };
+    }
+
     const checkOral = $("checkOral");
     if (checkOral) {
       checkOral.onclick = () => {
-        const text = ($("oralInput") && $("oralInput").value) || "";
-        const ok = oralHit(current, text);
+        const raw = ($("oralInput") && $("oralInput").value) || "";
         const note = $("oralNote");
+        if (!raw.trim()) {
+          if (note) {
+            note.hidden = false;
+            note.textContent = "未輸入文字——可直接口述，再由組員／老師撳下方評分。";
+          }
+          return;
+        }
+        const ok = oralHit(current, raw);
         if (note) {
           note.hidden = false;
           note.textContent = ok
-            ? "打中的要點夠數，先計一分。口述仍可由老師確認。"
-            : "要點還未夠。可以再講，或由老師按口述評分。";
+            ? "打中的要點夠數，已先計一分。口述仍可由老師確認。"
+            : "要點還未夠。可以補充再對，或由老師按口述直接評分。";
         }
-        if (ok) award(true);
+        if (ok) setOutcome("yes");
       };
     }
-    $("markYes").onclick = () => award(true);
-    $("markNo").onclick = () => award(false);
+
+    $("markYes").onclick = () => setOutcome("yes");
+    $("markNo").onclick = () => setOutcome("no");
+
+    $("skipAbsentBtn").onclick = () => {
+      if (qOutcome !== null) return;
+      const skippedSeat = picked;
+      absent.add(skippedSeat);
+      for (let i = history.length - 1; i >= 0; i--) {
+        if (history[i].seat === skippedSeat && !history[i].absent) {
+          history[i].absent = true;
+          break;
+        }
+      }
+      played = Math.max(0, played - 1);
+      $("playedPill").textContent = String(played);
+      pendingQuestion = current;
+      qLock = false;
+      picked = null;
+      setHubState("idle");
+      bakeWheel();
+      drawWheel();
+      updateLeft();
+      renderHistory();
+      syncSpinControls();
+      const left = aliveIndexes().length;
+      box.classList.add("is-empty");
+      box.innerHTML =
+        left > 0
+          ? '<p class="q-placeholder is-info">座號 ' + esc(skippedSeat) + " 號已標記缺席（保留同一題目）。請撳轉盤或空白鍵另抽一位同學！</p>"
+          : '<p class="q-placeholder is-info">全部 ' + numbers.length + " 位同學已抽完，請撳「重設轉盤」重新開始。</p>";
+    };
+
     $("doneQ").onclick = () => {
       qLock = false;
+      syncSpinControls();
       const left = aliveIndexes().length;
-      $("spinBtn").disabled = left < 1;
-      $("spinBtn").textContent = left < 1 ? "30 個座號已抽完" : "轉盤抽人";
+      box.classList.add("is-empty");
+      box.innerHTML =
+        left > 0
+          ? '<p class="q-placeholder is-info">本題完成！撳「轉盤抽人」或空白鍵抽下一位同學（尚餘 ' + left + " 位）。</p>"
+          : '<p class="q-placeholder is-info">全部 ' + numbers.length + " 位同學已抽完！可撳「重設轉盤」開始新一輪。</p>";
     };
+
+    // On tablet/mobile portrait, gently keep question visible after landing
+    if (window.innerWidth <= 980 && typeof box.scrollIntoView === "function") {
+      try {
+        box.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
+      } catch (_) {}
+    }
   }
 
   function setHubState(state, seat) {
@@ -743,7 +1042,7 @@
       hub.classList.add("is-landed");
       if (banner) {
         banner.hidden = false;
-        banner.textContent = "抽中：座號 " + seat;
+        banner.textContent = "抽中：座號 " + seat + " 號";
       }
     } else if (state === "spinning") {
       num.textContent = "…";
@@ -761,24 +1060,35 @@
     if (spinning || qLock) return;
     const alive = aliveIndexes();
     if (!alive.length) return;
+    disarmReshuffle();
+    unlockAudio();
     spinning = true;
-    $("spinBtn").disabled = true;
+    spinToken += 1;
+    const myToken = spinToken;
+    syncSpinControls();
     setHubState("spinning");
+
     const n = numbers.length;
+    const arc = (Math.PI * 2) / n;
     const intendedWin = alive[randInt(alive.length)];
-    const finalRot = rotationForIndex(intendedWin, n);
+    // Small natural offset strictly inside [0.22*arc, 0.78*arc] of the winning wedge
+    const jitter = (Math.random() - 0.5) * arc * 0.56;
+    const finalRot = normAngle(rotationForIndex(intendedWin, n) + jitter);
     const start = rotation;
     let delta = normAngle(finalRot - normAngle(start));
     if (delta < 0.0001) delta = Math.PI * 2;
-    const extra = (3 + Math.random()) * Math.PI * 2;
-    const target = extra + delta;
+    // Strictly INTEGER full turns so wheel decelerates smoothly into finalRot with ZERO last-frame jump!
+    const extraTurns = 4 + randInt(3);
+    const target = extraTurns * Math.PI * 2 + delta;
     const dur = reduced ? 300 : 2400;
-    const t0 = performance.now();
+    let t0 = null;
     let lastSeg = -1;
     const ease = (t) => 1 - Math.pow(1 - t, 3);
 
     function frame(now) {
-      const p = Math.min(1, (now - t0) / dur);
+      if (myToken !== spinToken) return;
+      if (t0 === null) t0 = now;
+      const p = Math.max(0, Math.min(1, (now - t0) / dur));
       rotation = start + target * ease(p);
       drawWheel();
       const seg = indexAtPointer(rotation, n);
@@ -786,43 +1096,103 @@
         if (!reduced) tickSound();
         lastSeg = seg;
       }
-      if (p < 1) requestAnimationFrame(frame);
-      else {
+      if (p < 1) {
+        spinRaf = requestAnimationFrame(frame);
+      } else {
+        spinRaf = 0;
         spinning = false;
         rotation = finalRot;
         const landed = indexAtPointer(rotation, n);
         picked = numbers[landed];
         used.add(picked);
+        history.push({ seat: picked, absent: false });
+        landSound();
         setHubState("landed", picked);
         bakeWheel();
         drawWheel();
         updateLeft();
+        renderHistory();
         renderInlineQuestion();
       }
     }
-    requestAnimationFrame(frame);
+    spinRaf = requestAnimationFrame(frame);
   }
 
   $("spinBtn").onclick = spin;
   $("hub").onclick = spin;
+
+  const muteBtn = $("muteBtn");
+  if (muteBtn) {
+    muteBtn.onclick = () => {
+      muted = !muted;
+      try {
+        localStorage.setItem("mx5_1uy9pd_muted", muted ? "1" : "0");
+      } catch (_) {}
+      syncMuteUI();
+      if (!muted) unlockAudio();
+    };
+  }
+
+  const diffBar = $("diffBar");
+  if (diffBar) {
+    diffBar.querySelectorAll("[data-diff]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const nextDiff = chip.getAttribute("data-diff") || "all";
+        if (nextDiff === diffFilter) return;
+        diffFilter = nextDiff;
+        qOrder = [];
+        qPos = -1;
+        diffBar.querySelectorAll("[data-diff]").forEach((c) => {
+          c.classList.toggle("on", c === chip);
+        });
+      });
+    });
+  }
+
   $("reshuffleBtn").onclick = () => {
+    const hasProgress = used.size > 0 || played > 0 || score > 0 || spinning;
+    if (hasProgress && !reshuffleArmed) {
+      reshuffleArmed = true;
+      const btn = $("reshuffleBtn");
+      btn.classList.add("reshuffle-confirm");
+      btn.textContent = "再撳確認重設？";
+      reshuffleTimer = window.setTimeout(disarmReshuffle, 3500);
+      return;
+    }
+    disarmReshuffle();
+    cancelActiveSpin();
     used = new Set();
+    absent = new Set();
+    history = [];
+    score = 0;
+    played = 0;
     qLock = false;
+    qOutcome = null;
     picked = null;
+    current = null;
+    pendingQuestion = null;
+    pickedChoice = null;
+    qOrder = [];
+    qPos = -1;
+    $("scorePill").textContent = "0";
+    $("playedPill").textContent = "0";
     setHubState("idle");
-    $("spinBtn").disabled = false;
-    $("spinBtn").textContent = "轉盤抽人";
     const box = $("qInline");
     if (box) {
       box.classList.add("is-empty");
-      box.innerHTML = "<p class=\"q-placeholder\">抽中座號後，題目會在轉盤旁邊出現。</p>";
+      box.innerHTML = '<p class="q-placeholder">抽中座號後，題目會喺呢度出現。</p>';
     }
     updateLeft();
+    renderHistory();
     bakeWheel();
     drawWheel();
+    syncSpinControls();
   };
 
   window.addEventListener("keydown", (e) => {
+    if (window.MX5FS && typeof window.MX5FS.isHelpOpen === "function" && window.MX5FS.isHelpOpen()) {
+      return;
+    }
     const tag = e.target && e.target.tagName;
     if (tag === "TEXTAREA" || tag === "INPUT") return;
     if (e.key === "f" || e.key === "F") {
@@ -838,12 +1208,20 @@
       return;
     }
     if (tag === "BUTTON" && e.key === " ") return;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === " ") {
+    if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
       e.preventDefault();
       $("nextBtn").click();
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
       e.preventDefault();
       $("prevBtn").click();
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      idx = 0;
+      updateDeckUI();
+    } else if (e.key === "End") {
+      e.preventDefault();
+      idx = SLIDES.length - 1;
+      updateDeckUI();
     }
   });
 
@@ -864,28 +1242,44 @@
     else $("prevBtn").click();
   }, { passive: true });
 
+  /* Read-only diagnostic state for automated QA */
+  window.__MX5_DEBUG = {
+    getState: () => ({
+      numbers: numbers.slice(),
+      excluded: GROUP_EXCLUDED.slice(),
+      used: Array.from(used),
+      absent: Array.from(absent),
+      history: history.slice(),
+      score,
+      played,
+      spinning,
+      qLock,
+      qOutcome,
+      picked,
+      diffFilter,
+      idx,
+      mode,
+      rotation
+    }),
+    rotationForIndex,
+    indexAtPointer,
+    normAngle
+  };
+
   try {
     renderSlides();
+    syncMuteUI();
     bakeWheel();
     drawWheel();
     updateLeft();
+    renderHistory();
+    syncSpinControls();
     setMode("deck");
   } catch (err) {
     console.error("[1uy9pd]", err);
   }
 
   if (window.MX5FS && typeof window.MX5FS.wire === "function") {
-    if (!window.MX5FS.__did) {
-      const orig = window.MX5FS.wire.bind(window.MX5FS);
-      window.MX5FS.wire = function wireOnce() {
-        if (window.MX5FS.__did) {
-          if (typeof window.MX5FS.syncButtons === "function") window.MX5FS.syncButtons();
-          return;
-        }
-        window.MX5FS.__did = true;
-        return orig();
-      };
-    }
     window.MX5FS.wire();
   }
 })();

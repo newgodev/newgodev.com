@@ -2,6 +2,8 @@
 (function (global) {
   "use strict";
 
+  let wired = false;
+
   function isStandalone() {
     return (
       window.navigator.standalone === true ||
@@ -59,6 +61,11 @@
     if (box) box.classList.remove("open");
   }
 
+  function isHelpOpen() {
+    const box = document.getElementById("ipadHelp");
+    return !!(box && box.classList.contains("open"));
+  }
+
   function syncButtons() {
     document.querySelectorAll("[data-fs-btn]").forEach((btn) => {
       if (isStandalone()) {
@@ -84,7 +91,7 @@
       await requestFs(document.documentElement);
       syncButtons();
       setTimeout(() => {
-        if (!isFs()) openHelp(); // small toast only — not a full-screen blocker
+        if (!isFs()) openHelp();
         syncButtons();
       }, 400);
     } catch (_) {
@@ -94,6 +101,11 @@
   }
 
   function wire() {
+    if (wired) {
+      syncButtons();
+      return;
+    }
+    wired = true;
     if (isStandalone()) document.documentElement.classList.add("standalone");
     syncButtons();
     document.querySelectorAll("[data-fs-btn]").forEach((btn) => {
@@ -103,6 +115,12 @@
         toggleFs();
       });
     });
+    const box = document.getElementById("ipadHelp");
+    if (box) {
+      box.addEventListener("click", (e) => {
+        if (e.target === box) closeHelp();
+      });
+    }
     const close = document.getElementById("ipadHelpClose");
     if (close) close.addEventListener("click", closeHelp);
     const tryBtn = document.getElementById("ipadHelpTry");
@@ -117,9 +135,15 @@
         syncButtons();
       });
     }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && isHelpOpen()) {
+        e.preventDefault();
+        closeHelp();
+      }
+    });
     document.addEventListener("fullscreenchange", syncButtons);
     document.addEventListener("webkitfullscreenchange", syncButtons);
   }
 
-  global.MX5FS = { toggleFs, openHelp, closeHelp, isStandalone, wire, syncButtons };
+  global.MX5FS = { toggleFs, openHelp, closeHelp, isHelpOpen, isStandalone, wire, syncButtons };
 })(window);
