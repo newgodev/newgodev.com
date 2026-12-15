@@ -385,3 +385,23 @@ h1{font-size:clamp(2.2rem,5vw,3.6rem)}h2{font-size:clamp(1.7rem,3.6vw,2.6rem)}h3
   .slide.on{opacity:1!important;transform:none!important}
   .foil-title{color:var(--gold2);-webkit-text-fill-color:var(--gold2);background:none;-webkit-background-clip:unset;background-clip:unset}
 }
+
+
+/* v20261215b: Ultra-clean button reduction + Confetti + Streak Hype + Hide Slide 4 debug note */
+.fx-scenes .note-warn, .fx-scenes .warn, .fx-scenes .teach-note { display: none !important; }
+.icon-btn { min-width: 44px; padding-left: 12px !important; padding-right: 12px !important; font-size: 1.05rem; }
+.q-top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+.link-btn {
+  background: transparent; border: 1px solid rgba(255,255,255,.18); color: #cbd5e1;
+  font-size: .82rem; padding: 3px 10px; border-radius: 999px; cursor: pointer;
+}
+.link-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+.next-row { margin-top: 12px; }
+.next-row .btn { width: 100%; font-size: 1rem; padding: 12px 16px; }
+.streak-pill {
+  display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px;
+  background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; font-weight: 800; font-size: .82rem;
+}
+#confettiCanvas {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999;
+}

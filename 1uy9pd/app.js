@@ -137,7 +137,6 @@
           <article class="scene" data-tap style="--i:1;--r:4"><span class="tag">二</span><h3>恭敬與謙讓</h3><p>恭敬待人對事 → 得到信任，不招恥辱和失誤。互相尊重、謙讓 → 矛盾消解、衝突可避免。</p><p class="secret">例子：排隊不插隊；輸了也不互相怪責。</p></article>
           <article class="scene" data-tap style="--i:2;--r:-3"><span class="tag">三</span><h3>和為貴</h3><p>和平安定是心願，前提是仁愛之心。沒有愛人的心，就不會有符合義禮的行為，社會也就難以達至和平安定。</p><p class="secret">例子：先有愛人的心，才有義禮的行為。</p></article>
         </div>
-        <p class="note-warn">教課注意：頁11第二點末尾有排版錯接，不要當成正確論點。正確因果在第三點。</p>
       </div>`
     },
     {
@@ -292,6 +291,7 @@
   let qOrder = [];
   let qPos = -1;
   let muted = false;
+  let streak = 0;
   let reshuffleArmed = false;
   let reshuffleTimer = 0;
   let enterTimers = [];
@@ -348,7 +348,7 @@
       } else if (left < 1 && !qLock) {
         spinBtn.textContent = numbers.length + " 位同學已抽完";
       } else {
-        spinBtn.textContent = "轉盤抽人";
+        spinBtn.textContent = "🎯 轉盤抽人";
       }
     }
     if (hub) hub.disabled = disabled;
@@ -357,8 +357,20 @@
   function syncMuteUI() {
     const btn = $("muteBtn");
     if (!btn) return;
-    btn.textContent = muted ? "🔇 靜音" : "🔊 音效";
+    btn.textContent = muted ? "🔇" : "🔊";
     btn.setAttribute("aria-pressed", muted ? "true" : "false");
+  }
+
+  function syncStreakUI() {
+    const el = $("streakPill");
+    if (!el) return;
+    if (streak >= 2) {
+      el.hidden = false;
+      el.textContent = "🔥 " + streak + " 連勝！";
+    } else {
+      el.hidden = true;
+      el.textContent = "";
+    }
   }
 
   function disarmReshuffle() {
@@ -370,8 +382,110 @@
     const btn = $("reshuffleBtn");
     if (btn) {
       btn.classList.remove("reshuffle-confirm");
-      btn.textContent = "重設轉盤";
+      btn.textContent = "↺";
     }
+  }
+
+  function victorySound() {
+    if (muted || reduced) return;
+    try {
+      unlockAudio();
+      if (!audioCtx || audioCtx.state === "suspended") return;
+      const now = audioCtx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "triangle";
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, now + i * 0.055);
+        g.gain.exponentialRampToValueAtTime(0.06, now + i * 0.055 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.25);
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start(now + i * 0.055);
+        o.stop(now + i * 0.055 + 0.27);
+      });
+    } catch (_) {}
+  }
+
+  function wrongSound() {
+    if (muted || reduced) return;
+    try {
+      unlockAudio();
+      if (!audioCtx || audioCtx.state === "suspended") return;
+      const now = audioCtx.currentTime;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(240, now);
+      o.frequency.linearRampToValueAtTime(175, now + 0.2);
+      g.gain.setValueAtTime(0.05, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start(now);
+      o.stop(now + 0.24);
+    } catch (_) {}
+  }
+
+  let confettiRaf = 0;
+  function burstConfetti() {
+    if (reduced) return;
+    const c = $("confettiCanvas");
+    if (!c) return;
+    if (confettiRaf) cancelAnimationFrame(confettiRaf);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    c.width = Math.round(w * dpr);
+    c.height = Math.round(h * dpr);
+    const g = c.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const palette = ["#f5c55d", "#34d399", "#fb7185", "#60a5fa", "#fde047", "#ffffff"];
+    const parts = Array.from({ length: 65 }, () => {
+      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+      const spd = 6 + Math.random() * 10;
+      return {
+        x: w * (0.35 + Math.random() * 0.3),
+        y: h * 0.42,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 3,
+        size: 5 + Math.random() * 6,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.25,
+        color: palette[randInt(palette.length)],
+        life: 1
+      };
+    });
+    const tStart = performance.now();
+    function step(now) {
+      const elapsed = now - tStart;
+      g.clearRect(0, 0, w, h);
+      let alive = false;
+      parts.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.32;
+        p.vx *= 0.985;
+        p.rot += p.vrot;
+        p.life = Math.max(0, 1 - elapsed / 1350);
+        if (p.life <= 0) return;
+        alive = true;
+        g.save();
+        g.globalAlpha = p.life;
+        g.translate(p.x, p.y);
+        g.rotate(p.rot);
+        g.fillStyle = p.color;
+        g.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+        g.restore();
+      });
+      if (alive && elapsed < 1400) confettiRaf = requestAnimationFrame(step);
+      else {
+        g.clearRect(0, 0, w, h);
+        confettiRaf = 0;
+      }
+    }
+    confettiRaf = requestAnimationFrame(step);
   }
 
   /** Restart slide-specific cookbook enter (class toggle). */
@@ -538,7 +652,10 @@
     const nextBtn = $("nextBtn");
     if (prevBtn) prevBtn.disabled = idx === 0;
     if (nextBtn) {
-      nextBtn.textContent = idx === SLIDES.length - 1 ? "進入轉盤 →" : "下一頁";
+      const isLast = idx === SLIDES.length - 1;
+      nextBtn.textContent = isLast ? "🎡 開始轉盤問答 →" : "下一頁 →";
+      nextBtn.classList.toggle("accent", isLast);
+      nextBtn.classList.toggle("primary", !isLast);
     }
     const bar = $("progressBar");
     if (bar) bar.style.width = ((idx + 1) / SLIDES.length) * 100 + "%";
@@ -595,7 +712,8 @@
       updateDeckUI();
     } else setMode("game");
   };
-  $("toGameBtn").onclick = () => setMode("game");
+  const toGameBtn = $("toGameBtn");
+  if (toGameBtn) toGameBtn.onclick = () => setMode("game");
 
   function randInt(max) {
     if (max <= 0) return 0;
@@ -820,117 +938,81 @@
 
     const box = $("qInline");
     box.classList.remove("is-empty");
-    const d = current.diff || "easy";
-    const diffLabel = d === "easy" ? "易" : d === "medium" ? "中" : "難";
     const letters = ["A", "B", "C", "D", "E", "F"];
     const opts = shuffle(Array.isArray(current.choices) ? current.choices : [current.answer]);
     const body = '<div class="choices" id="qChoices">' + opts.map((c, i) => (
-      '<button type="button" data-value="' + esc(c) + '"><b>' + letters[i] + ".</b> " + esc(c) + "</button>"
+      '<button type="button" data-idx="' + i + '" data-value="' + esc(c) + '"><b>' + letters[i] + ".</b> " + esc(c) + "</button>"
     )).join("") + "</div>";
 
     box.innerHTML =
-      '<span class="pill">座號 ' + esc(picked) + "</span>" +
-      '<span class="pill">' + diffLabel + "</span>" +
-      '<span class="pill">選擇題</span>' +
+      '<div class="q-top-row">' +
+      '<span class="pill">🎯 座號 ' + esc(picked) + " 號</span>" +
+      '<button type="button" class="link-btn" id="skipAbsentBtn">缺席換人</button>' +
+      "</div>" +
       "<h3>" + esc(current.q) + "</h3>" +
       body +
-      '<div class="wheel-actions">' +
-      '<button type="button" class="btn accent" id="showAnsBtn">睇答案</button>' +
-      '<button type="button" class="btn ghost" id="hintBtn">提示</button>' +
-      '<button type="button" class="btn warn" id="skipAbsentBtn">缺席／換人重抽</button></div>' +
-      '<div class="hint-box is-hide" id="hintBox"></div>' +
-      '<div class="answer-box is-hide" id="ansBox"></div>' +
       '<div class="judge-status is-hide" id="judgeStatus" aria-live="polite"></div>' +
-      '<div class="mark-row">' +
-      '<button type="button" class="btn primary" id="markYes">答中 (+1)</button>' +
-      '<button type="button" class="btn ghost" id="markNo">未答中</button>' +
-      '<button type="button" class="btn" id="doneQ">完成，繼續抽</button></div>';
+      '<div class="answer-box is-hide" id="ansBox"></div>' +
+      '<div class="next-row is-hide" id="nextRow">' +
+      '<button type="button" class="btn accent big" id="nextSpinBtn">🎡 抽下一位 →</button></div>';
 
-    function showAnswer() {
-      const ab = $("ansBox");
-      if (!ab) return;
-      ab.classList.remove("is-hide");
-      ab.innerHTML =
-        "<h4>正確答案</h4><p><strong>" + esc(current.answer || "") + "</strong></p>" +
-        (current.explain ? "<p>" + esc(current.explain) + "</p>" : "");
-    }
-
-    function revealMcChoices() {
-      const choices = box.querySelector("#qChoices");
-      if (!choices) return;
-      choices.querySelectorAll("button").forEach((btn) => {
-        btn.classList.remove("ok", "bad");
-        if (btn.dataset.value === current.answer) btn.classList.add("ok");
-        else if (pickedChoice && btn.dataset.value === pickedChoice) btn.classList.add("bad");
-        btn.disabled = true;
-      });
-    }
-
-    function setOutcome(nextOutcome) {
-      if (qOutcome !== nextOutcome) {
-        if (nextOutcome === "yes" && qOutcome !== "yes") score += 1;
-        else if (nextOutcome === "no" && qOutcome === "yes") score = Math.max(0, score - 1);
-        qOutcome = nextOutcome;
-        $("scorePill").textContent = String(score);
+    function revealInstant(chosenVal) {
+      if (qOutcome !== null) return;
+      pickedChoice = chosenVal;
+      const isRight = chosenVal === current.answer;
+      qOutcome = isRight ? "yes" : "no";
+      if (isRight) {
+        score += 1;
+        streak += 1;
+        victorySound();
+        burstConfetti();
+      } else {
+        streak = 0;
+        wrongSound();
       }
-      showAnswer();
-      revealMcChoices();
+      $("scorePill").textContent = String(score);
+      syncStreakUI();
+
+      const choicesEl = box.querySelector("#qChoices");
+      if (choicesEl) {
+        choicesEl.querySelectorAll("button").forEach((b) => {
+          b.classList.remove("on", "ok", "bad");
+          if (b.dataset.value === current.answer) b.classList.add("ok");
+          else if (b.dataset.value === chosenVal) b.classList.add("bad");
+          b.disabled = true;
+        });
+      }
+      const skipBtn = $("skipAbsentBtn");
+      if (skipBtn) skipBtn.hidden = true;
 
       const st = $("judgeStatus");
       if (st) {
         st.classList.remove("is-hide", "ok", "no");
-        if (qOutcome === "yes") {
-          st.classList.add("ok");
-          st.textContent = "✅ 已計分（+1 分）— 如撳錯可改撳「未答中」";
-        } else {
-          st.classList.add("no");
-          st.textContent = "❌ 本題未計分 — 如撳錯可改撳「答中 (+1)」";
-        }
+        st.classList.add(isRight ? "ok" : "no");
+        st.textContent = isRight
+          ? (streak >= 2 ? "🎉 答啱晒！(+1 分 · 🔥 " + streak + " 連勝！)" : "🎉 答啱晒！(+1 分)")
+          : "😅 差少少！正確答案已標綠";
       }
-      const yesBtn = $("markYes");
-      const noBtn = $("markNo");
-      const doneBtn = $("doneQ");
-      const skipBtn = $("skipAbsentBtn");
-      if (yesBtn) yesBtn.classList.toggle("is-selected", qOutcome === "yes");
-      if (noBtn) noBtn.classList.toggle("is-selected", qOutcome === "no");
-      if (doneBtn) doneBtn.classList.add("accent");
-      if (skipBtn) skipBtn.disabled = true;
+      const ab = $("ansBox");
+      if (ab && current.explain) {
+        ab.classList.remove("is-hide");
+        ab.innerHTML = "<p>" + esc(current.explain) + "</p>";
+      }
+      const nr = $("nextRow");
+      if (nr) nr.classList.remove("is-hide");
+      const nBtn = $("nextSpinBtn");
+      const left = aliveIndexes().length;
+      if (nBtn) {
+        nBtn.textContent = left > 0 ? "🎡 抽下一位 →（尚餘 " + left + " 位）" : "✅ 全部同學已抽完";
+      }
     }
 
     const choices = box.querySelector("#qChoices");
     if (choices) {
       choices.querySelectorAll("button").forEach((btn) => {
-        btn.onclick = () => {
-          if (qOutcome !== null) return;
-          choices.querySelectorAll("button").forEach((x) => x.classList.remove("on"));
-          btn.classList.add("on");
-          pickedChoice = btn.dataset.value;
-        };
+        btn.onclick = () => revealInstant(btn.dataset.value);
       });
     }
-
-    $("hintBtn").onclick = () => {
-      const hb = $("hintBox");
-      hb.classList.remove("is-hide");
-      hb.textContent = "提示：" + (current.hint || "想想筆記重點。");
-    };
-
-    const showBtn = $("showAnsBtn");
-    if (showBtn) {
-      showBtn.onclick = () => {
-        // If presenter clicked an A/B/C/D choice first, grade immediately;
-        // otherwise reveal the correct answer WITHOUT locking manual scoring!
-        if (pickedChoice != null && qOutcome === null) {
-          setOutcome(pickedChoice === current.answer ? "yes" : "no");
-        } else {
-          showAnswer();
-          revealMcChoices();
-        }
-      };
-    }
-
-    $("markYes").onclick = () => setOutcome("yes");
-    $("markNo").onclick = () => setOutcome("no");
 
     $("skipAbsentBtn").onclick = () => {
       if (qOutcome !== null) return;
@@ -953,24 +1035,27 @@
       updateLeft();
       renderHistory();
       syncSpinControls();
-      const left = aliveIndexes().length;
-      box.classList.add("is-empty");
-      box.innerHTML =
-        left > 0
-          ? '<p class="q-placeholder is-info">座號 ' + esc(skippedSeat) + " 號已標記缺席（保留同一題目）。請撳轉盤或空白鍵另抽一位同學！</p>"
-          : '<p class="q-placeholder is-info">全部 ' + numbers.length + " 位同學已抽完，請撳「重設轉盤」重新開始。</p>";
+      if (aliveIndexes().length > 0) {
+        spin();
+      } else {
+        box.classList.add("is-empty");
+        box.innerHTML = '<p class="q-placeholder is-info">全部同學已抽完，撳 ↺ 重設轉盤。</p>';
+      }
     };
 
-    $("doneQ").onclick = () => {
-      qLock = false;
-      syncSpinControls();
-      const left = aliveIndexes().length;
-      box.classList.add("is-empty");
-      box.innerHTML =
-        left > 0
-          ? '<p class="q-placeholder is-info">本題完成！撳「轉盤抽人」或空白鍵抽下一位同學（尚餘 ' + left + " 位）。</p>"
-          : '<p class="q-placeholder is-info">全部 ' + numbers.length + " 位同學已抽完！可撳「重設轉盤」開始新一輪。</p>";
-    };
+    const nextSpinBtn = $("nextSpinBtn");
+    if (nextSpinBtn) {
+      nextSpinBtn.onclick = () => {
+        qLock = false;
+        syncSpinControls();
+        if (aliveIndexes().length > 0) {
+          spin();
+        } else {
+          box.classList.add("is-empty");
+          box.innerHTML = '<p class="q-placeholder is-info">🎉 全部同學已抽完！得分 ' + score + " / " + played + "。</p>";
+        }
+      };
+    }
 
     // On tablet/mobile portrait, gently keep question visible after landing
     if (window.innerWidth <= 980 && typeof box.scrollIntoView === "function") {
@@ -1117,6 +1202,8 @@
     history = [];
     score = 0;
     played = 0;
+    streak = 0;
+    syncStreakUI();
     qLock = false;
     qOutcome = null;
     picked = null;
@@ -1152,9 +1239,20 @@
       return;
     }
     if (mode === "game") {
-      if ((e.key === " " || e.code === "Space") && !spinning && !qLock && tag !== "BUTTON") {
-        e.preventDefault();
-        spin();
+      if ((e.key === " " || e.code === "Space" || e.key === "Enter") && !spinning) {
+        if (qLock && qOutcome !== null && $("nextSpinBtn")) {
+          e.preventDefault();
+          $("nextSpinBtn").click();
+        } else if (!qLock && tag !== "BUTTON") {
+          e.preventDefault();
+          spin();
+        }
+      } else if (qLock && qOutcome === null && ["1", "2", "3", "4"].includes(e.key)) {
+        const b = document.querySelector('#qChoices button[data-idx="' + (Number(e.key) - 1) + '"]');
+        if (b && !b.disabled) {
+          e.preventDefault();
+          b.click();
+        }
       }
       return;
     }

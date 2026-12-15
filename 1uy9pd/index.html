@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=20261215a">
+<link rel="stylesheet" href="./style.css?v=20261215b">
 </head>
 <body>
 <header class="topbar">
@@ -45,35 +45,28 @@
       </button>
     </div>
     <div class="wheel-side">
-      <p class="wheel-lead">撳轉盤或空白鍵抽人（已自動排除第5組 <strong>11、26、28、30 號</strong>，共 <strong>26</strong> 位同學）。題目喺下方原位展開，冇彈窗遮住。</p>
+      <p class="wheel-lead">全班 <strong>26</strong> 位同學（已剔走第 5 組 11、26、28、30）· 撳轉盤或空白鍵抽人</p>
       <p class="pick-banner" id="pickBanner" aria-live="polite" hidden></p>
-      <div class="diff-bar" id="diffBar" role="group" aria-label="題目難度篩選">
-        <span class="diff-caption">難度</span>
-        <button type="button" class="diff-chip on" data-diff="all">全部</button>
-        <button type="button" class="diff-chip" data-diff="easy">易</button>
-        <button type="button" class="diff-chip" data-diff="medium">中</button>
-        <button type="button" class="diff-chip" data-diff="hard">難</button>
-      </div>
       <div class="wheel-actions">
-        <button type="button" class="btn primary big" id="spinBtn">轉盤抽人</button>
-        <button type="button" class="btn ghost" id="reshuffleBtn">重設轉盤</button>
-        <button type="button" class="btn ghost" id="muteBtn" aria-pressed="false">🔊 音效</button>
+        <button type="button" class="btn primary big" id="spinBtn">🎯 轉盤抽人</button>
+        <button type="button" class="btn ghost icon-btn" id="muteBtn" aria-pressed="false" title="開關音效">🔊</button>
+        <button type="button" class="btn ghost icon-btn" id="reshuffleBtn" title="重設轉盤">↺</button>
       </div>
-      <p class="scoreline">得分 <b id="scorePill">0</b> · 已問 <b id="playedPill">0</b> · 尚餘 <b id="leftPill">26</b> <span class="excluded-tag">已排除第5組：11、26、28、30</span></p>
+      <p class="scoreline">得分 <b id="scorePill">0</b> · 已問 <b id="playedPill">0</b> · 尚餘 <b id="leftPill">26</b> <span class="streak-pill" id="streakPill" hidden></span></p>
       <div id="historyRow" class="history-row" hidden></div>
       <div id="qInline" class="q-inline is-empty">
-        <p class="q-placeholder">抽中座號後，題目會喺呢度出現。</p>
+        <p class="q-placeholder">撳「🎯 轉盤抽人」或空白鍵開始！</p>
       </div>
     </div>
   </div>
 </section>
 
 <footer class="deck-nav" id="deckNav">
-  <button type="button" class="btn ghost" id="prevBtn">上一頁</button>
+  <button type="button" class="btn ghost" id="prevBtn">← 上一頁</button>
   <span id="pageLabel">1 / 11</span>
-  <button type="button" class="btn primary" id="nextBtn">下一頁</button>
-  <button type="button" class="btn accent" id="toGameBtn">轉盤問答 →</button>
+  <button type="button" class="btn primary" id="nextBtn">下一頁 →</button>
 </footer>
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
 
 <div id="ipadHelp" role="dialog" aria-modal="true" aria-labelledby="ipadHelpTitle">
   <div class="sheet">
@@ -86,9 +79,9 @@
   </div>
 </div>
 
-<script src="./questions.js?v=20261215a"></script>
-<script src="./fs.js?v=20261215a"></script>
-<script src="./app.js?v=20261215a"></script>
+<script src="./questions.js?v=20261215b"></script>
+<script src="./fs.js?v=20261215b"></script>
+<script src="./app.js?v=20261215b"></script>
 <script>if (window.MX5FS) MX5FS.wire();</script>
 </body>
 </html>
